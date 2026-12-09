@@ -20,7 +20,7 @@ export const profile = {
   repo: "https://github.com/NanoGraf31415926535/artem-sakhniuk.github.io",
   base: "/artem-sakhniuk.github.io",
   cvPath: "assets/Artem_Sakhniuk_CV.pdf",
-  headshotPath: "assets/IMG_3564.JPG",
+  headshotPath: "assets/headshot-2026.webp",
   summary: {
     en: "Detail-oriented Python Developer with over 3 years of experience in full-stack development and bioinformatics applications. Proficient in leveraging frameworks like Django and Flask to create scalable web applications, while driving digital transformation initiatives. Adept at collaborating with cross-functional teams to deliver innovative software solutions that enhance operational efficiency and user experience.",
     uk: "Уважний до деталей Python-розробник з понад 3 роками досвіду в full-stack розробці та біоінформатичних застосунках. Досвідчений у використанні фреймворків Django та Flask для створення масштабованих веб-додатків, одночасно впроваджуючи ініціативи цифрової трансформації. Вмію ефективно співпрацювати з міжфункціональними командами для створення інноваційних програмних рішень, що підвищують операційну ефективність та покращують досвід користувачів.",
