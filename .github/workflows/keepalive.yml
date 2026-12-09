@@ -1,0 +1,64 @@
+name: Keepalive
+
+# GitHub disables scheduled workflows after 60 days without repository
+# activity. This workflow adds one dated line to .github/keepalive.md when no
+# other commit happened in the last 7 days, which keeps the schedules
+# (blog-from-telegram.yml) enabled. It never touches blog content, and
+# deploy.yml ignores this file, so it adds no deploy noise.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Commit a dated keepalive line when the repo was idle for a week
+        run: |
+          set -euo pipefail
+
+          # Ignore the keepalive file itself, so its own commits cannot reset
+          # the idle counter. Bot blog commits and human commits do count.
+          last=$(git log -1 --format=%ct -- . ':(exclude).github/keepalive.md')
+          now=$(date -u +%s)
+          idle_days=$(( (now - last) / 86400 ))
+          echo "Last commit outside .github/keepalive.md: ${idle_days} day(s) ago"
+
+          if [ "$idle_days" -lt 7 ]; then
+            echo "Repository is active this week, no keepalive commit needed."
+            exit 0
+          fi
+
+          {
+            echo "# Keepalive"
+            echo
+            echo "This file is updated once a week by .github/workflows/keepalive.yml"
+            echo "when the repository has no other commit that week. It keeps GitHub"
+            echo "from disabling the scheduled workflows after 60 idle days."
+            echo
+            echo "Last keepalive: $(date -u +%Y-%m-%d)"
+          } > .github/keepalive.md
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .github/keepalive.md
+          if git diff --staged --quiet; then
+            echo "Keepalive file already up to date."
+            exit 0
+          fi
+
+          git commit -m "chore: keepalive (scheduled workflows stay enabled)"
+          git push

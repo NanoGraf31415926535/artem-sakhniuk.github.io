@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # The keepalive workflow must not cause a deploy.
+    paths-ignore:
+      - .github/keepalive.md
   workflow_dispatch:
 
 permissions:
