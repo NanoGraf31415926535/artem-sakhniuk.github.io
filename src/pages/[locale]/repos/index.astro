@@ -1,0 +1,54 @@
+---
+import type { Locale } from "@/i18n";
+import { reposTextFor } from "@/i18n/repos";
+import { profile } from "@/data/profile";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Repos from "@/components/Repos.astro";
+
+export function getStaticPaths() {
+  return [
+    { params: { locale: "en" } },
+    { params: { locale: "uk" } },
+    { params: { locale: "de" } },
+  ];
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const text = reposTextFor(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${text.title} - ${profile.name}`}
+  description={text.subtitle}
+>
+  <Header locale={locale} />
+
+  <main class="min-h-screen pt-28 pb-20 bg-[var(--color-bg-main)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-[var(--color-text-primary)] text-4xl sm:text-5xl font-bold mb-4">
+        {text.title}
+      </h1>
+      <p class="text-[var(--color-text-secondary)] leading-relaxed max-w-2xl mb-12">
+        {text.subtitle}
+      </p>
+
+      <Repos locale={locale} />
+
+      <div class="mt-12">
+        <a
+          href={profile.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-200"
+        >
+          {text.all} →
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <Footer locale={locale} />
+</BaseLayout>

@@ -2,6 +2,7 @@
 import type { Locale } from "@/i18n";
 import { locales, t, localeLabel } from "@/i18n";
 import { profile } from "@/data/profile";
+import { reposTextFor } from "@/i18n/repos";
 import { Icon } from "astro-icon/components";
 
 export interface Props {
@@ -11,12 +12,13 @@ export interface Props {
 const { locale } = Astro.props;
 const base = profile.base;
 
-const navItems = [
+const navItems: { labelKey?: string; label?: string; href: string }[] = [
   { labelKey: "nav.home", href: `${base}/${locale}/` },
   { labelKey: "nav.about", href: `${base}/${locale}/#about` },
   { labelKey: "nav.journey", href: `${base}/${locale}/#journey` },
   { labelKey: "nav.skills", href: `${base}/${locale}/#skills` },
   { labelKey: "nav.projects", href: `${base}/${locale}/#projects` },
+  { label: reposTextFor(locale).nav, href: `${base}/${locale}/repos/` },
   { labelKey: "nav.blog", href: `${base}/${locale}/blog/` },
   { labelKey: "nav.contact", href: `${base}/${locale}/#contact` },
 ];
@@ -34,7 +36,7 @@ const navItems = [
     </a>
 
     <!-- Desktop Nav -->
-    <nav class="hidden md:flex items-center gap-8">
+    <nav class="hidden md:flex items-center gap-4 lg:gap-8">
       {navItems.map((item) => (
         <a
           href={item.href}
@@ -43,7 +45,7 @@ const navItems = [
             "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]",
           ]}
         >
-          {t(item.labelKey, locale)}
+          {item.labelKey ? t(item.labelKey, locale) : item.label}
         </a>
       ))}
 
@@ -146,7 +148,7 @@ const navItems = [
             "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]",
           ]}
         >
-          {t(item.labelKey, locale)}
+          {item.labelKey ? t(item.labelKey, locale) : item.label}
         </a>
       ))}
     </nav>

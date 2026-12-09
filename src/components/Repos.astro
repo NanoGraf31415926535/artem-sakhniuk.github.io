@@ -1,0 +1,125 @@
+---
+import type { Locale } from "@/i18n";
+import { reposTextFor } from "@/i18n/repos";
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = reposTextFor(locale);
+const githubUser = "NanoGraf31415926535";
+const siteRepo = "artem-sakhniuk.github.io";
+---
+
+<div
+  id="repos"
+  data-user={githubUser}
+  data-site-repo={siteRepo}
+  data-locale={locale}
+  data-updated={text.updated}
+>
+  <p
+    id="repos-status"
+    class="text-[var(--color-text-tertiary)] text-sm"
+    data-failed={text.failed}
+  >
+    {text.loading}
+  </p>
+
+  <ul id="repos-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></ul>
+</div>
+
+<script>
+  type Repo = {
+    name: string;
+    html_url: string;
+    description: string | null;
+    language: string | null;
+    pushed_at: string;
+    private: boolean;
+  };
+
+  const root = document.getElementById("repos");
+  const list = document.getElementById("repos-list");
+  const status = document.getElementById("repos-status");
+
+  if (root && list && status) {
+    const user = root.dataset.user ?? "";
+    const siteRepo = root.dataset.siteRepo ?? "";
+    const locale = root.dataset.locale ?? "en";
+    const updatedLabel = root.dataset.updated ?? "pushed";
+    const dateFormat = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+    const MAX_REPOS = 6;
+
+    const makeCard = (repo: Repo) => {
+      const item = document.createElement("li");
+
+      const link = document.createElement("a");
+      link.href = repo.html_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className =
+        "block h-full rounded-xl p-5 bg-[var(--color-card-bg)] shadow-lg shadow-[var(--color-card-shadow)] transition-all duration-300 hover:-translate-y-1";
+
+      const name = document.createElement("h2");
+      name.className = "text-lg font-bold text-[var(--color-text-primary)] mb-2 break-words";
+      name.textContent = repo.name;
+      link.appendChild(name);
+
+      if (repo.description) {
+        const desc = document.createElement("p");
+        desc.className = "text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4";
+        desc.textContent = repo.description;
+        link.appendChild(desc);
+      }
+
+      const meta = document.createElement("div");
+      meta.className =
+        "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-tertiary)]";
+
+      if (repo.language) {
+        const lang = document.createElement("span");
+        lang.className = "font-medium";
+        lang.textContent = repo.language;
+        meta.appendChild(lang);
+      }
+
+      const pushed = document.createElement("span");
+      pushed.textContent = `${updatedLabel} ${dateFormat.format(new Date(repo.pushed_at))}`;
+      meta.appendChild(pushed);
+
+      link.appendChild(meta);
+      item.appendChild(link);
+      return item;
+    };
+
+    fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=10&sort=pushed`, {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((repos: unknown) => {
+        if (!Array.isArray(repos)) throw new Error("bad payload");
+
+        const picked = (repos as Repo[])
+          .filter((repo) => repo && !repo.private && repo.name !== siteRepo)
+          .slice(0, MAX_REPOS);
+
+        if (picked.length === 0) throw new Error("empty");
+
+        picked.forEach((repo) => list.appendChild(makeCard(repo)));
+        status.remove();
+      })
+      .catch(() => {
+        // GitHub did not answer. Show the link to the profile instead of an empty page.
+        status.textContent = status.dataset.failed ?? "";
+      });
+  }
+</script>
