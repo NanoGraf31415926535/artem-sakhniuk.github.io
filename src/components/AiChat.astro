@@ -160,6 +160,8 @@ const faqEntries: FaqEntry[] = localeData(faq, locale);
     flex: 1; background: transparent; border: none; outline: none; resize: none;
     color: var(--color-text-primary); font-family: inherit; font-size: 13px;
     line-height: 1.5; max-height: 88px; caret-color: var(--color-text-primary);
+    /* The box grows with the text, so it never needs a scrollbar. */
+    overflow: hidden; display: block;
   }
   #chat-input::placeholder { color: var(--color-text-tertiary); }
   #chat-send-btn {
@@ -185,9 +187,34 @@ const faqEntries: FaqEntry[] = localeData(faq, locale);
   #chat-status { color: var(--color-text-secondary); }
 
   @media (max-width: 640px) {
-    .term-window { height: 100dvh; border: none; box-shadow: none; }
+    /* Full screen, less chrome, bigger tap targets, safe area at the bottom. */
+    .term-window {
+      height: 100dvh;
+      max-height: 100dvh;
+      border: none;
+      box-shadow: none;
+    }
+    .term-titlebar { padding: 6px 10px; font-size: 10px; gap: 8px; }
+    .term-dot { width: 7px; height: 7px; }
+    .term-close { font-size: 16px; min-width: 32px; min-height: 32px; padding: 0; }
+    .term-header { padding: 6px 12px; }
+    .term-header-line { font-size: 10px; }
+    .term-header-hint { display: none; }
+    .term-prompts { padding: 6px 10px; gap: 5px; }
+    .premade-btn { font-size: 9px; padding: 4px 8px; }
+    #chat-history {
+      min-height: 0;
+      padding: 10px 12px;
+      overscroll-behavior: contain;
+    }
+    .term-msg { margin-bottom: 12px; }
+    .term-input-row {
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      gap: 6px;
+    }
+    #chat-input { font-size: 16px; max-height: 76px; }
+    #chat-send-btn { width: 38px; height: 38px; }
     .term-statusbar { display: none; }
-    #chat-input { font-size: 16px; }
   }
 </style>
 
@@ -221,7 +248,7 @@ const faqEntries: FaqEntry[] = localeData(faq, locale);
     <div class="term-header">
       <div class="term-header-line">
         <span class="hl-primary">artem@portfolio</span><span class="hl-dim">:~$</span>
-        &nbsp;./ask-artem <span class="hl-dim">--model gpt-4o --interactive</span>
+        &nbsp;./ask-artem <span class="hl-dim term-header-hint">--model gpt-4o --interactive</span>
       </div>
       <div class="term-header-line" style="margin-top:3px;">
         <span class="hl-dim">● {t("aiChat.statusOnline", locale)}</span>
@@ -295,6 +322,11 @@ const faqEntries: FaqEntry[] = localeData(faq, locale);
 
   let conversation: { role: "user" | "assistant"; content: string }[] = [];
   let useFallback = false;
+
+  const WORKER_URL = "https://artem-ai-proxy.artemsakhnyuk33.workers.dev";
+  const REQUEST_TIMEOUT_MS = 20000;
+  // The worker sends this text when the model call behind it fails.
+  const PLACEHOLDER_ANSWER = "No response.";
 
   function addMessage(role: "user" | "assistant", text: string) {
     const div = document.createElement("div");
@@ -388,10 +420,43 @@ const faqEntries: FaqEntry[] = localeData(faq, locale);
     return null;
   }
 
+  async function askWorker(): Promise<string> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [
+            { role: "system", content: config.systemPrompt },
+            ...conversation,
+          ],
+        }),
+        signal: controller.signal,
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+
+      const text = typeof data?.text === "string" ? data.text.trim() : "";
+      if (!text || text === PLACEHOLDER_ANSWER) {
+        throw new Error(data?.error || "Empty response");
+      }
+
+      return text;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function sendMessage(message: string) {
-    if (!message.trim()) return;
-    addMessage("user", message);
-    conversation.push({ role: "user", content: message });
+    const text = message.trim();
+    if (!text) return;
+
+    addMessage("user", text);
+    conversation.push({ role: "user", content: text });
     input.value = "";
     input.style.height = "auto";
     sendBtn.disabled = true;
@@ -399,33 +464,16 @@ const faqEntries: FaqEntry[] = localeData(faq, locale);
 
     try {
       if (useFallback) {
-        const answer = getFaqAnswer(message) || config.fallbackError;
+        const answer = getFaqAnswer(text) || config.fallbackError;
         await new Promise((r) => setTimeout(r, 400));
         removeLoading();
         await typeMessage(answer);
         conversation.push({ role: "assistant", content: answer });
       } else {
-        const messages = [
-          { role: "system", content: config.systemPrompt },
-          ...conversation,
-          { role: "user", content: message },
-        ];
-
-        const res = await fetch("https://artem-ai-proxy.artemsakhnyuk33.workers.dev", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages }),
-        });
-
-        const data = await res.json();
+        const answer = await askWorker();
         removeLoading();
-
-        if (data.text) {
-          await typeMessage(data.text);
-          conversation.push({ role: "assistant", content: data.text });
-        } else {
-          throw new Error(data.error || "Empty response");
-        }
+        await typeMessage(answer);
+        conversation.push({ role: "assistant", content: answer });
       }
     } catch {
       removeLoading();
@@ -433,22 +481,27 @@ const faqEntries: FaqEntry[] = localeData(faq, locale);
         useFallback = true;
         status.classList.remove("hidden");
         status.textContent = "⚠ " + config.statusFallback;
-        const answer = getFaqAnswer(message) || config.fallbackNoMatch;
-        await typeMessage(answer);
-        conversation.push({ role: "assistant", content: answer });
-      } else {
-        await typeMessage(config.errorTimeout);
       }
+      const answer = getFaqAnswer(text) || config.fallbackNoMatch;
+      await typeMessage(answer);
+      conversation.push({ role: "assistant", content: answer });
     }
 
     sendBtn.disabled = false;
     input.focus();
   }
 
+  // Keep the page behind the window still while the chat is open.
+  const lockPageScroll = (locked: boolean) => {
+    document.body.style.overflow = locked ? "hidden" : "";
+  };
+
   const openModal = (skipGreeting = false) => {
     modal.classList.remove("hidden");
     modal.classList.add("flex");
-    input.focus();
+    lockPageScroll(true);
+    // Do not open the phone keyboard over the greeting.
+    if (window.matchMedia("(pointer: fine)").matches) input.focus();
     if (!skipGreeting && conversation.length === 0) {
       typeMessage(config.greeting);
       conversation.push({ role: "assistant", content: config.greeting });
@@ -461,6 +514,7 @@ const faqEntries: FaqEntry[] = localeData(faq, locale);
   const closeModal = () => {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
+    lockPageScroll(false);
   };
 
   overlay.addEventListener("click", closeModal);
