@@ -28,7 +28,7 @@ const { text } = Astro.props;
     <span>{text.best} <b id="snake-best">0</b></span>
   </div>
 
-  <div class="game-pad">
+  <div class="game-pad" data-pad="snake">
     <button type="button" class="pad-btn pad-up" data-dir="up" aria-label="Up">↑</button>
     <button type="button" class="pad-btn pad-left" data-dir="left" aria-label="Left">←</button>
     <button type="button" class="pad-btn pad-down" data-dir="down" aria-label="Down">↓</button>
@@ -163,7 +163,7 @@ const { text } = Astro.props;
       pending = map[name] ?? null;
     };
 
-    document.querySelectorAll<HTMLElement>(".game-pad .pad-btn").forEach((btn) => {
+    document.querySelectorAll<HTMLElement>('[data-pad="snake"] .pad-btn').forEach((btn) => {
       btn.addEventListener("click", () => setDir(btn.dataset.dir ?? ""));
     });
 

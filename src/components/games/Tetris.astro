@@ -28,11 +28,11 @@ const { text } = Astro.props;
     <span>{text.best} <b id="tetris-best">0</b></span>
   </div>
 
-  <div class="game-row">
-    <button type="button" class="pad-btn" data-move="left" aria-label="Left">←</button>
-    <button type="button" class="pad-btn" data-move="rotate" aria-label="Rotate">⟳</button>
-    <button type="button" class="pad-btn" data-move="right" aria-label="Right">→</button>
-    <button type="button" class="pad-btn" data-move="down" aria-label="Down">↓</button>
+  <div class="game-pad" data-pad="tetris">
+    <button type="button" class="pad-btn pad-up" data-move="rotate" aria-label="Rotate">⟳</button>
+    <button type="button" class="pad-btn pad-left" data-move="left" aria-label="Left">←</button>
+    <button type="button" class="pad-btn pad-down" data-move="down" aria-label="Down">↓</button>
+    <button type="button" class="pad-btn pad-right" data-move="right" aria-label="Right">→</button>
   </div>
 </div>
 
@@ -223,7 +223,7 @@ const { text } = Astro.props;
 
     startBtn.addEventListener("click", start);
 
-    document.querySelectorAll<HTMLElement>(".game-row .pad-btn").forEach((btn) => {
+    document.querySelectorAll<HTMLElement>('[data-pad="tetris"] .pad-btn').forEach((btn) => {
       btn.addEventListener("click", () => move(btn.dataset.move ?? ""));
     });
 
