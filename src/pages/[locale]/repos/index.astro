@@ -26,25 +26,28 @@ const text = reposTextFor(locale);
 >
   <Header locale={locale} />
 
-  <main class="min-h-screen pt-28 pb-20 bg-[var(--color-bg-main)]">
+  <main class="min-h-screen pt-28 pb-24 bg-[var(--color-bg-main)]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h1 class="text-[var(--color-text-primary)] text-4xl sm:text-5xl font-bold mb-4">
-        {text.title}
-      </h1>
-      <p class="text-[var(--color-text-secondary)] leading-relaxed max-w-2xl mb-12">
-        {text.subtitle}
-      </p>
+      <header class="page-head">
+        <div class="page-kicker">
+          <span class="kicker-rule" aria-hidden="true"></span>
+          <span>◆ GitHub ◆</span>
+          <span class="kicker-rule kicker-rule--end" aria-hidden="true"></span>
+        </div>
+        <h1 class="page-title">{text.title}</h1>
+        <p class="page-sub">{text.subtitle}</p>
+      </header>
 
       <Repos locale={locale} />
 
-      <div class="mt-12">
+      <div class="page-foot">
         <a
           href={profile.github}
           target="_blank"
           rel="noopener noreferrer"
-          class="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-200"
+          class="foot-link"
         >
-          {text.all} →
+          {text.all} <span aria-hidden="true">→</span>
         </a>
       </div>
     </div>
@@ -52,3 +55,71 @@ const text = reposTextFor(locale);
 
   <Footer locale={locale} />
 </BaseLayout>
+
+<style>
+  .page-head {
+    margin-bottom: 2.75rem;
+  }
+
+  .page-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 260px;
+    margin-bottom: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #a9905f;
+    white-space: nowrap;
+  }
+
+  .kicker-rule {
+    flex: 1 1 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(216, 198, 144, 0.55));
+  }
+
+  .kicker-rule--end {
+    background: linear-gradient(90deg, rgba(216, 198, 144, 0.55), transparent);
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--color-text-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .page-sub {
+    max-width: 62ch;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+  }
+
+  .page-foot {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed rgba(216, 198, 144, 0.28);
+  }
+
+  .foot-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a9905f;
+    transition: color 0.2s ease;
+  }
+
+  .foot-link:hover {
+    color: #d8c690;
+  }
+</style>

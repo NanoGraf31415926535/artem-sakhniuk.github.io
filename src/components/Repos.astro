@@ -19,16 +19,92 @@ const siteRepo = "artem-sakhniuk.github.io";
   data-locale={locale}
   data-updated={text.updated}
 >
-  <p
-    id="repos-status"
-    class="text-[var(--color-text-tertiary)] text-sm"
-    data-failed={text.failed}
-  >
+  <p id="repos-status" class="repos-status" data-failed={text.failed}>
     {text.loading}
   </p>
 
-  <ul id="repos-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></ul>
+  <ul id="repos-list" class="repo-grid"></ul>
 </div>
+
+<style>
+  .repos-status {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--color-text-tertiary);
+  }
+
+  .repo-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .repo-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .repo-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  :global(.repo-card) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.25rem 1.35rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-light);
+    background: var(--color-card-bg);
+    box-shadow: 0 20px 44px -38px rgba(0, 0, 0, 0.85);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  :global(.repo-card:hover) {
+    border-color: rgba(216, 198, 144, 0.6);
+    transform: translateY(-3px);
+  }
+
+  :global(.repo-name) {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-text-primary);
+    margin-bottom: 0.55rem;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.repo-desc) {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    margin-bottom: 1.1rem;
+  }
+
+  :global(.repo-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.7rem;
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-top: 1px dashed rgba(216, 198, 144, 0.22);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+
+  :global(.repo-meta .repo-lang) {
+    color: #a9905f;
+  }
+</style>
 
 <script>
   type Repo = {
@@ -63,28 +139,26 @@ const siteRepo = "artem-sakhniuk.github.io";
       link.href = repo.html_url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.className =
-        "block h-full rounded-xl p-5 bg-[var(--color-card-bg)] shadow-lg shadow-[var(--color-card-shadow)] transition-all duration-300 hover:-translate-y-1";
+      link.className = "repo-card";
 
       const name = document.createElement("h2");
-      name.className = "text-lg font-bold text-[var(--color-text-primary)] mb-2 break-words";
+      name.className = "repo-name";
       name.textContent = repo.name;
       link.appendChild(name);
 
       if (repo.description) {
         const desc = document.createElement("p");
-        desc.className = "text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4";
+        desc.className = "repo-desc";
         desc.textContent = repo.description;
         link.appendChild(desc);
       }
 
       const meta = document.createElement("div");
-      meta.className =
-        "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-tertiary)]";
+      meta.className = "repo-meta";
 
       if (repo.language) {
         const lang = document.createElement("span");
-        lang.className = "font-medium";
+        lang.className = "repo-lang";
         lang.textContent = repo.language;
         meta.appendChild(lang);
       }
