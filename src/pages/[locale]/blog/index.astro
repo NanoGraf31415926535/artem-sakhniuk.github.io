@@ -37,6 +37,13 @@ const latest = publishedPosts[0]
   : "—";
 
 const base = "/artem-sakhniuk.github.io";
+
+// Some posts use the title as their description. Show the text once.
+const normalize = (value: string = "") => value.trim().toLowerCase().replace(/[.!?]+$/, "");
+const showDesc = (post: CollectionEntry<"blog">) => {
+  const description = post.data.description?.trim();
+  return !!description && normalize(description) !== normalize(post.data.title);
+};
 ---
 
 <BaseLayout locale={locale} title={"Blog - Artem Sakhniuk"} description={"Articles and thoughts from Artem Sakhniuk"}>
@@ -101,7 +108,7 @@ const base = "/artem-sakhniuk.github.io";
 
                   <h2 class="post-title">{post.data.title}</h2>
 
-                  {post.data.description && (
+                  {showDesc(post) && (
                     <p class="post-desc">{post.data.description}</p>
                   )}
 
