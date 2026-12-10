@@ -7,7 +7,7 @@ export const projectsEn: Project[] = [
     role: "Full-Stack Web Developer",
     company: "The Code Registry",
     companyUrl: "https://thecoderegistry.com/",
-    period: "Jun 2025 — Oct 2026",
+    period: "Jun 2025 — Present",
     summary:
       "An AI code-intelligence platform. It reads a company's code and explains it in plain language to business leaders.",
     highlights: [

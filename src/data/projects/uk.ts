@@ -7,7 +7,7 @@ export const projectsUk: Project[] = [
     role: "Full-Stack веб-розробник",
     company: "The Code Registry",
     companyUrl: "https://thecoderegistry.com/",
-    period: "Червень 2025 — Жовтень 2026",
+    period: "Червень 2025 — досі",
     summary:
       "Платформа аналізу коду зі штучним інтелектом. Вона читає код компанії та пояснює його бізнес-керівникам простою мовою.",
     highlights: [
