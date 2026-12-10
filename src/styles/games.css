@@ -1,0 +1,235 @@
+.games-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.game-panel {
+  padding: 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--color-border-light);
+  background: var(--color-card-bg);
+  box-shadow: 0 18px 40px -34px rgba(0, 0, 0, 0.8);
+}
+
+.game-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.game-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.game-year {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-tertiary);
+}
+
+.game-hint {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.9rem;
+}
+
+.game-screen {
+  position: relative;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(120, 255, 160, 0.16);
+  background: #05070a;
+  box-shadow: inset 0 0 40px rgba(60, 255, 120, 0.05);
+}
+
+.game-screen canvas {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto;
+  image-rendering: pixelated;
+}
+
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1rem;
+  text-align: center;
+  background: rgba(3, 6, 4, 0.85);
+}
+
+.game-overlay[hidden] {
+  display: none;
+}
+
+.game-overlay p {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #b9ffc9;
+}
+
+.game-btn {
+  padding: 0.45rem 1.1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-text-secondary);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.game-btn:hover,
+.game-btn:focus-visible {
+  background: var(--color-primary);
+  color: var(--color-bg-main);
+}
+
+/* Buttons that sit on the dark screen keep the phosphor look. */
+.game-overlay .game-btn {
+  border-color: rgba(140, 255, 160, 0.4);
+  background: rgba(60, 255, 120, 0.08);
+  color: #c9ffd6;
+}
+
+.game-overlay .game-btn:hover,
+.game-overlay .game-btn:focus-visible {
+  background: rgba(60, 255, 120, 0.2);
+  color: #e6ffec;
+}
+
+.game-hud {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+}
+
+.game-hud b {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.game-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 2.75rem);
+  grid-auto-rows: 2.75rem;
+  gap: 0.4rem;
+  justify-content: center;
+  margin-top: 0.9rem;
+}
+
+.pad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  border: 1px solid var(--color-border-light);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.pad-btn:active {
+  background: var(--color-primary);
+  color: var(--color-bg-main);
+}
+
+.pad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.pad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.pad-down {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.pad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.game-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 0.9rem;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.mem-card {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(140, 255, 160, 0.25);
+  background: #0a1410;
+  color: #b9ffc9;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mem-card.is-open {
+  background: rgba(60, 255, 120, 0.14);
+  border-color: rgba(140, 255, 160, 0.6);
+}
+
+.mem-card.is-done {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.games-note {
+  margin-top: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+}

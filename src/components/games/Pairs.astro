@@ -1,0 +1,111 @@
+---
+import type { GamesText } from "@/i18n/games";
+
+export interface Props {
+  text: GamesText;
+}
+
+const { text } = Astro.props;
+---
+
+<div class="game-panel">
+  <div class="game-head">
+    <h3 class="game-name">{text.pairs}</h3>
+    <span class="game-year">2000</span>
+  </div>
+  <p class="game-hint">{text.pairsHint}</p>
+
+  <div class="game-screen">
+    <div id="pairs-grid" class="memory-grid"></div>
+  </div>
+
+  <div class="game-hud">
+    <span>{text.moves} <b id="pairs-moves">0</b></span>
+    <span id="pairs-result"></span>
+  </div>
+
+  <div class="game-row">
+    <button type="button" id="pairs-restart" class="game-btn" data-win={text.youWin}>{text.restart}</button>
+  </div>
+</div>
+
+<script>
+  const grid = document.getElementById("pairs-grid") as HTMLElement | null;
+
+  if (grid) {
+    const movesEl = document.getElementById("pairs-moves") as HTMLElement;
+    const resultEl = document.getElementById("pairs-result") as HTMLElement;
+    const restartEl = document.getElementById("pairs-restart") as HTMLButtonElement;
+    const winLabel = restartEl.dataset.win ?? "";
+
+    const SYMBOLS = ["★", "♥", "☎", "♠", "♦", "☺"];
+
+    let open: HTMLElement[] = [];
+    let moves = 0;
+    let found = 0;
+    let locked = false;
+
+    const deal = () => {
+      grid.textContent = "";
+      open = [];
+      moves = 0;
+      found = 0;
+      locked = false;
+      movesEl.textContent = "0";
+      resultEl.textContent = "";
+
+      const deck = [...SYMBOLS, ...SYMBOLS]
+        .map((symbol) => ({ symbol, key: Math.random() }))
+        .sort((a, b) => a.key - b.key);
+
+      deck.forEach(({ symbol }) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "mem-card";
+        card.dataset.symbol = symbol;
+        card.textContent = "?";
+        card.setAttribute("aria-label", "Card");
+        card.addEventListener("click", () => flip(card));
+        grid.appendChild(card);
+      });
+    };
+
+    const flip = (card: HTMLElement) => {
+      if (locked || card.classList.contains("is-open") || card.classList.contains("is-done")) return;
+
+      card.textContent = card.dataset.symbol ?? "";
+      card.classList.add("is-open");
+      open.push(card);
+
+      if (open.length < 2) return;
+
+      moves += 1;
+      movesEl.textContent = String(moves);
+
+      const [first, second] = open;
+      if (first.dataset.symbol === second.dataset.symbol) {
+        first.classList.add("is-done");
+        second.classList.add("is-done");
+        first.classList.remove("is-open");
+        second.classList.remove("is-open");
+        open = [];
+        found += 1;
+        if (found === SYMBOLS.length) resultEl.textContent = winLabel;
+        return;
+      }
+
+      locked = true;
+      window.setTimeout(() => {
+        [first, second].forEach((card) => {
+          card.textContent = "?";
+          card.classList.remove("is-open");
+        });
+        open = [];
+        locked = false;
+      }, 750);
+    };
+
+    restartEl.addEventListener("click", deal);
+    deal();
+  }
+</script>
