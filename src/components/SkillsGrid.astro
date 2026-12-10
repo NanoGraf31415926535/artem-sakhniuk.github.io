@@ -27,7 +27,8 @@ const spots: Record<string, StarSpot> = {
   database: { x: 17, y: 60, size: 12, label: "bottom" },
   "data-science": { x: 84, y: 56, size: 12, label: "bottom" },
   tools: { x: 33, y: 84, size: 13, label: "bottom" },
-  management: { x: 66, y: 84, size: 13, label: "bottom" },
+  security: { x: 84, y: 80, size: 12, label: "bottom" },
+  management: { x: 60, y: 86, size: 13, label: "bottom" },
 };
 
 const fallback: StarSpot = { x: 50, y: 50, size: 12, label: "bottom" };
@@ -46,6 +47,8 @@ const links: [string, string][] = [
   ["frontend", "database"],
   ["backend", "data-science"],
   ["tools", "management"],
+  ["security", "data-science"],
+  ["security", "management"],
 ];
 
 const point = (id: string) => spots[id] ?? fallback;
