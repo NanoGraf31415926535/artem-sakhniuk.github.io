@@ -26,13 +26,16 @@ export const projectsEn: Project[] = [
     companyUrl: "https://ruthmiskin.com/",
     period: "Oct 2025 — Present",
     summary:
-      "The company behind Read Write Inc. phonics. It trains teachers to teach every child to read. I work on the online platform that schools use.",
+      "The company behind Read Write Inc. phonics. It trains teachers to teach every child to read. I work on the online platform that schools use, and I automate the office tools the team uses every day.",
     highlights: [
       "Build features in Flask and React for teachers and school leaders.",
       "Connect third-party APIs so courses and assessment data live in one place.",
+      "Automate Microsoft 365, Outlook and BambooHR workflows with the Microsoft Graph API.",
+      "Built an AI receipt analyser and AI data automation for admin and finance work.",
+      "Set up AI data storage and protection, cyber security controls and data retention policies.",
       "Work in Agile sprints with education experts to ship features on time.",
     ],
-    tags: ["Flask", "React", "PostgreSQL", "REST APIs", "Agile"],
+    tags: ["Flask", "React", "PostgreSQL", "Microsoft Graph API", "BambooHR", "AI Automation", "Cyber Security"],
     ceo: { name: "Dame Ruth Miskin", role: "Founder and CEO" },
   },
   {
