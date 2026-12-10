@@ -32,6 +32,10 @@ const dateStr = post.data.publishedDate.toLocaleDateString("en-US", {
   year: "numeric", month: "long", day: "numeric",
 });
 const readingMinutes = Math.max(1, Math.round(post.body.split(/\s+/).length / 200));
+
+// Some posts use the title as their description. Show the text once.
+const normalize = (value: string = "") => value.trim().toLowerCase().replace(/[.!?]+$/, "");
+const showDesc = !!post.data.description && normalize(post.data.description) !== normalize(post.data.title);
 ---
 
 <BaseLayout
@@ -58,7 +62,7 @@ const readingMinutes = Math.max(1, Math.round(post.body.split(/\s+/).length / 20
 
         <h1 class="post-title">{post.data.title}</h1>
 
-        {post.data.description && (
+        {showDesc && (
           <p class="post-desc">{post.data.description}</p>
         )}
 
