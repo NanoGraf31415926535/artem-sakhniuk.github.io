@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n";
+import { experienceLabel } from "@/data/experience";
 
 export const profile = {
   name: "Artem Sakhniuk",
@@ -22,9 +23,9 @@ export const profile = {
   cvPath: "assets/Artem_Sakhniuk_CV.pdf",
   headshotPath: "assets/headshot-2026.webp",
   summary: {
-    en: "Detail-oriented Python Developer with over 3 years of experience in full-stack development and bioinformatics applications. Proficient in leveraging frameworks like Django and Flask to create scalable web applications, while driving digital transformation initiatives. Adept at collaborating with cross-functional teams to deliver innovative software solutions that enhance operational efficiency and user experience.",
-    uk: "Уважний до деталей Python-розробник з понад 3 роками досвіду в full-stack розробці та біоінформатичних застосунках. Досвідчений у використанні фреймворків Django та Flask для створення масштабованих веб-додатків, одночасно впроваджуючи ініціативи цифрової трансформації. Вмію ефективно співпрацювати з міжфункціональними командами для створення інноваційних програмних рішень, що підвищують операційну ефективність та покращують досвід користувачів.",
-    de: "Detailorientierter Python-Entwickler mit über 3 Jahren Erfahrung in der Full-Stack-Entwicklung und Bioinformatik-Anwendungen. Erfahren im Einsatz von Frameworks wie Django und Flask zur Erstellung skalierbarer Webanwendungen bei gleichzeitiger Förderung digitaler Transformationsinitiativen. Geschickt in der Zusammenarbeit mit funktionsübergreifenden Teams, um innovative Softwarelösungen zu liefern, die die Betriebseffizienz und das Benutzererlebnis verbessern.",
+    en: `Detail-oriented Python Developer with ${experienceLabel("en")} of experience in full-stack development and bioinformatics applications. Proficient in leveraging frameworks like Django and Flask to create scalable web applications, while driving digital transformation initiatives. Adept at collaborating with cross-functional teams to deliver innovative software solutions that enhance operational efficiency and user experience.`,
+    uk: `Уважний до деталей Python-розробник: маю ${experienceLabel("uk")} досвіду у full-stack розробці та біоінформатичних застосунках. Досвідчений у використанні фреймворків Django та Flask для створення масштабованих веб-додатків, одночасно впроваджуючи ініціативи цифрової трансформації. Вмію ефективно співпрацювати з міжфункціональними командами для створення інноваційних програмних рішень, що підвищують операційну ефективність та покращують досвід користувачів.`,
+    de: `Detailorientierter Python-Entwickler: ${experienceLabel("de")} Erfahrung in der Full-Stack-Entwicklung und in Bioinformatik-Anwendungen. Erfahren im Einsatz von Frameworks wie Django und Flask zur Erstellung skalierbarer Webanwendungen bei gleichzeitiger Förderung digitaler Transformationsinitiativen. Geschickt in der Zusammenarbeit mit funktionsübergreifenden Teams, um innovative Softwarelösungen zu liefern, die die Betriebseffizienz und das Benutzererlebnis verbessern.`,
   } as Record<Locale, string>,
   about: {
     en: [

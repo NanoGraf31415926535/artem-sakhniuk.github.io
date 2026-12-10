@@ -2,6 +2,7 @@
 import type { Locale } from "@/i18n";
 import { t } from "@/i18n";
 import { profile } from "@/data/profile";
+import { experienceLabel } from "@/data/experience";
 
 export interface Props {
   locale: Locale;
@@ -13,19 +14,19 @@ const { locale } = Astro.props;
 const facts: Record<Locale, { label: string; value: string }[]> = {
   en: [
     { label: "Location", value: profile.location.en },
-    { label: "Experience", value: "3+ years" },
+    { label: "Experience", value: experienceLabel("en") },
     { label: "Education", value: "BSc Biology · Bioinformatics" },
     { label: "Off the clock", value: "D&D · hiking · sketching" },
   ],
   uk: [
     { label: "Локація", value: profile.location.uk },
-    { label: "Досвід", value: "3+ роки" },
+    { label: "Досвід", value: experienceLabel("uk") },
     { label: "Освіта", value: "Бакалавр біології · біоінформатика" },
     { label: "Поза кодом", value: "D&D · походи · малювання" },
   ],
   de: [
     { label: "Standort", value: profile.location.de },
-    { label: "Erfahrung", value: "3+ Jahre" },
+    { label: "Erfahrung", value: experienceLabel("de") },
     { label: "Ausbildung", value: "BSc Biologie · Bioinformatik" },
     { label: "Neben dem Code", value: "D&D · Wandern · Skizzieren" },
   ],
