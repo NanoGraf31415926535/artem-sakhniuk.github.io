@@ -15,7 +15,9 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  # A newer push must replace a queued deploy. With false, one stuck run
+  # blocks every deploy behind it and the site stays offline.
+  cancel-in-progress: true
 
 jobs:
   build:
