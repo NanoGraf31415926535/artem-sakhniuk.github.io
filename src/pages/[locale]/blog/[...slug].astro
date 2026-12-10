@@ -31,7 +31,7 @@ const base = "/artem-sakhniuk.github.io";
 const dateStr = post.data.publishedDate.toLocaleDateString("en-US", {
   year: "numeric", month: "long", day: "numeric",
 });
-const slugStr = post.slug;
+const readingMinutes = Math.max(1, Math.round(post.body.split(/\s+/).length / 200));
 ---
 
 <BaseLayout
@@ -41,160 +41,411 @@ const slugStr = post.slug;
 >
   <Header locale={locale} />
 
-  <main class="post-terminal min-h-screen pt-24 pb-16">
-    <div class="post-outer">
+  <main class="min-h-screen pt-28 pb-24 bg-[var(--color-bg-main)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
-      <!-- ARTICLE -->
-      <div class="post-main">
+      <a href={`${base}/${locale}/blog/`} class="back-link mb-7">
+        <span aria-hidden="true">←</span> Blog
+      </a>
 
-        <!-- back link -->
-        <div class="post-back mb-6">
-          <a href={`${base}/${locale}/blog/`} class="post-back-link">
-            <span>←</span> cd ../blog
-          </a>
+      <!-- header -->
+      <header class="post-head">
+        <div class="post-kicker">
+          <span class="kicker-rule" aria-hidden="true"></span>
+          <time datetime={post.data.publishedDate.toISOString()}>{dateStr}</time>
+          <span class="kicker-rule kicker-rule--end" aria-hidden="true"></span>
         </div>
 
-        <!-- manpage top bar -->
-        <div class="post-top-bar mb-6">
-          <span class="post-cmd">{post.data.title.toLowerCase().replace(/\s+/g, '-')}(7)</span>
-          <span class="post-center">ARTEM SAKHNIUK</span>
-          <span class="post-cmd">{post.data.publishedDate.getFullYear()}</span>
-        </div>
+        <h1 class="post-title">{post.data.title}</h1>
 
-        <!-- manpage header block -->
-        <header class="post-header mb-8">
-          <div class="post-field-row">
-            <span class="post-field-key">NAME</span>
-            <span class="post-field-sep">│</span>
-            <h1 class="post-title">{post.data.title}</h1>
-          </div>
-          <div class="post-field-row">
-            <span class="post-field-key">DATE</span>
-            <span class="post-field-sep">│</span>
-            <time class="post-field-val" datetime={post.data.publishedDate.toISOString()}>{dateStr}</time>
-          </div>
-          {post.data.description && (
-            <div class="post-field-row">
-              <span class="post-field-key">DESC</span>
-              <span class="post-field-sep">│</span>
-              <span class="post-field-val post-field-desc">{post.data.description}</span>
-            </div>
-          )}
+        {post.data.description && (
+          <p class="post-desc">{post.data.description}</p>
+        )}
+
+        <div class="post-meta">
+          <span class="meta-item">{readingMinutes} min read</span>
           {post.data.tags.length > 0 && (
-            <div class="post-field-row">
-              <span class="post-field-key">TAGS</span>
-              <span class="post-field-sep">│</span>
-              <span class="post-field-tags">
-                {post.data.tags.map((tag: string) => (
-                  <span class="post-tag">[{tag}]</span>
-                ))}
-              </span>
-            </div>
+            <span class="post-tags">
+              {post.data.tags.map((tag: string) => (
+                <span class="post-tag">{tag}</span>
+              ))}
+            </span>
           )}
-        </header>
+        </div>
+      </header>
 
-        <div class="post-divider-label">CONTENT</div>
-        <div class="post-rule mb-8"></div>
-
+      <div class="post-layout">
         <!-- article body -->
-        <div class="blog-content post-prose" id="post-prose">
+        <article class="post-body" id="post-prose">
           <Content />
-        </div>
+        </article>
 
-        <!-- EOF -->
-        <div class="post-eof mt-12">
-          <div class="post-rule mb-4"></div>
-          <div class="post-eof-line">
-            <span class="post-eof-text">// end of document &nbsp;·&nbsp; {slugStr}</span>
-            <a href={`${base}/${locale}/blog/`} class="post-back-link">← cd ../blog</a>
+        <!-- sidebar -->
+        <aside class="post-side" aria-label="Post sidebar">
+
+          <!-- TOC -->
+          <div class="sheet" id="sb-toc-panel" style="display:none">
+            <span class="sheet-rune" aria-hidden="true">◆</span>
+            <p class="sheet-label">On this page</p>
+            <div class="toc" id="sb-toc-body"></div>
+            <span class="sheet-rune sheet-rune--foot" aria-hidden="true">◆</span>
           </div>
-          <div class="post-footer-line mt-4">
-            <span class="post-prompt">$</span>
-            <span class="post-blink">_</span>
+
+          <!-- reading progress -->
+          <div class="sheet">
+            <span class="sheet-rune" aria-hidden="true">◆</span>
+            <p class="sheet-label">Progress</p>
+            <div class="prog-track">
+              <div id="sb-prog-fill" class="prog-fill" style="width:0%"></div>
+            </div>
+            <p class="prog-label"><span id="sb-prog-pct">0%</span> read</p>
           </div>
-        </div>
 
-      </div><!-- /post-main -->
-
-
-      <!-- SIDEBAR -->
-      <aside class="post-sidebar" aria-label="Post sidebar">
-
-        <!-- meta panel -->
-        <div class="sb-panel">
-          <div class="sb-panel-top">┌─ post::meta ─┐</div>
-          <div class="sb-panel-body">
-            <div class="sb-meta-label">file</div>
-            <div class="sb-meta-val sb-meta-file">{slugStr}.md</div>
-            <div class="sb-meta-label" style="margin-top:0.5rem">modified</div>
-            <div class="sb-meta-val">{dateStr}</div>
+          <!-- meta -->
+          <div class="sheet">
+            <span class="sheet-rune" aria-hidden="true">◆</span>
+            <div class="fact">
+              <span class="fact-label">Posted</span>
+              <span class="fact-value">{dateStr}</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">Length</span>
+              <span class="fact-value">{readingMinutes} min</span>
+            </div>
             {post.data.tags.length > 0 && (
-              <>
-                <div class="sb-meta-label" style="margin-top:0.5rem">tags</div>
-                <div class="sb-meta-tags">
+              <div class="fact fact--last">
+                <span class="fact-label">Tags</span>
+                <span class="fact-tags">
                   {post.data.tags.map((tag: string) => (
-                    <span class="sb-tag">[{tag}]</span>
+                    <span class="post-tag">{tag}</span>
                   ))}
-                </div>
-              </>
+                </span>
+              </div>
             )}
+            <span class="sheet-rune sheet-rune--foot" aria-hidden="true">◆</span>
           </div>
-          <div class="sb-panel-bot">└──────────────┘</div>
-        </div>
 
-        <!-- TOC panel -->
-        <div class="sb-panel" id="sb-toc-panel" style="display:none">
-          <div class="sb-panel-top">┌─ toc ────────┐</div>
-          <div class="sb-panel-body" id="sb-toc-body"></div>
-          <div class="sb-panel-bot">└──────────────┘</div>
-        </div>
+        </aside>
+      </div>
 
-        <!-- reading progress -->
-        <div class="sb-panel">
-          <div class="sb-panel-top">┌─ progress ───┐</div>
-          <div class="sb-panel-body">
-            <div class="sb-prog-track">
-              <div id="sb-prog-fill" class="sb-prog-fill" style="width:0%"></div>
-            </div>
-            <div class="sb-prog-label">
-              <span id="sb-prog-pct">0%</span> read
-            </div>
-          </div>
-          <div class="sb-panel-bot">└──────────────┘</div>
-        </div>
+      <!-- end of post -->
+      <div class="post-end">
+        <a href={`${base}/${locale}/blog/`} class="back-link">
+          <span aria-hidden="true">←</span> Back to all posts
+        </a>
+        <span class="post-end-note">◆ end of post</span>
+      </div>
 
-        <!-- clock -->
-        <div class="sb-panel">
-          <div class="sb-panel-top">┌─ sys::clock ─┐</div>
-          <div class="sb-panel-body">
-            <div class="sb-clock-label">local time</div>
-            <div id="sb-clock" class="sb-clock">--:--:--</div>
-          </div>
-          <div class="sb-panel-bot">└──────────────┘</div>
-        </div>
-
-      </aside>
-
-    </div><!-- /post-outer -->
+    </div>
   </main>
-
 
   <Footer locale={locale} />
 </BaseLayout>
 
-<script>
-  function updateClock() {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mm = String(now.getMinutes()).padStart(2, "0");
-    const ss = String(now.getSeconds()).padStart(2, "0");
-    const el = document.getElementById("sb-clock");
-    if (el) el.textContent = `${hh}:${mm}:${ss}`;
+<style>
+  /* ── back link ─────────────────────────────────────────── */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a9905f;
+    text-decoration: none;
+    transition: color 0.2s ease;
   }
-  updateClock();
-  setInterval(updateClock, 1000);
 
-  const prose   = document.getElementById("post-prose");
+  .back-link:hover {
+    color: #d8c690;
+  }
+
+  /* ── header ────────────────────────────────────────────── */
+  .post-head {
+    padding-bottom: 1.75rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px dashed rgba(216, 198, 144, 0.28);
+  }
+
+  .post-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 420px;
+    margin-bottom: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #a9905f;
+    white-space: nowrap;
+  }
+
+  .kicker-rule {
+    flex: 1 1 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(216, 198, 144, 0.55));
+  }
+
+  .kicker-rule--end {
+    background: linear-gradient(90deg, rgba(216, 198, 144, 0.55), transparent);
+  }
+
+  .post-title {
+    font-size: clamp(1.75rem, 4.4vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--color-text-primary);
+    margin-bottom: 0.85rem;
+  }
+
+  .post-desc {
+    max-width: 68ch;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+    margin-bottom: 1.1rem;
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .meta-item {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  :global(.post-tag) {
+    padding: 0.12rem 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(216, 198, 144, 0.28);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a9905f;
+  }
+
+  /* ── layout ────────────────────────────────────────────── */
+  .post-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .post-layout {
+      grid-template-columns: minmax(0, 1fr) 240px;
+      gap: 3.5rem;
+    }
+  }
+
+  .post-body {
+    min-width: 0;
+    max-width: 74ch;
+  }
+
+  .post-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media (min-width: 1024px) {
+    .post-side {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  /* ── side sheets ───────────────────────────────────────── */
+  .sheet {
+    position: relative;
+    padding: 1.35rem 1.2rem;
+    border-radius: 12px;
+    border: 1px solid rgba(216, 198, 144, 0.32);
+    background: var(--color-card-bg);
+    box-shadow: 0 22px 46px -38px rgba(0, 0, 0, 0.85);
+  }
+
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(216, 198, 144, 0.14);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+
+  .sheet-rune {
+    position: absolute;
+    top: 0.55rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.5rem;
+    color: rgba(216, 198, 144, 0.5);
+  }
+
+  .sheet-rune--foot {
+    top: auto;
+    bottom: 0.55rem;
+  }
+
+  .sheet-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #a9905f;
+    margin-bottom: 0.75rem;
+  }
+
+  /* toc */
+  .toc {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+
+  :global(.sb-toc-link) {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.5;
+    padding: 0.2rem 0 0.2rem 0.6rem;
+    border-left: 1px solid var(--color-border-light);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  :global(.sb-toc-link:hover) {
+    color: var(--color-text-primary);
+    border-left-color: rgba(216, 198, 144, 0.6);
+  }
+
+  :global(.sb-toc-link--active) {
+    color: #a9905f;
+    border-left-color: #d8c690;
+    font-weight: 600;
+  }
+
+  :global(.sb-toc-h3) {
+    padding-left: 1.2rem;
+  }
+
+  :global(.sb-toc-h4) {
+    padding-left: 1.8rem;
+  }
+
+  /* progress */
+  .prog-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-border-light);
+    overflow: hidden;
+    margin-bottom: 0.45rem;
+  }
+
+  .prog-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #cfb478, #f0e0b4);
+    transition: width 0.1s linear;
+  }
+
+  .prog-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+
+  #sb-prog-pct {
+    color: #a9905f;
+    font-weight: 700;
+  }
+
+  /* meta facts */
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px dashed rgba(216, 198, 144, 0.22);
+  }
+
+  .fact--last,
+  .fact:last-of-type {
+    border-bottom: 0;
+    padding-bottom: 1.1rem;
+  }
+
+  .fact-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #a9905f;
+  }
+
+  .fact-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .fact-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.15rem;
+  }
+
+  /* ── end of post ───────────────────────────────────────── */
+  .post-end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed rgba(216, 198, 144, 0.28);
+  }
+
+  .post-end-note {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    color: var(--color-text-tertiary);
+  }
+</style>
+
+<script>
+  const prose = document.getElementById("post-prose");
   const tocBody = document.getElementById("sb-toc-body");
   const tocPanel = document.getElementById("sb-toc-panel");
 
@@ -205,7 +456,9 @@ const slugStr = post.slug;
       tocPanel.style.display = "";
 
       headings.forEach((h, i) => {
-        if (!h.id) h.id = `h-${i}-${h.textContent?.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || i}`;
+        if (!h.id) {
+          h.id = `h-${i}-${h.textContent?.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "") || i}`;
+        }
 
         const link = document.createElement("a");
         link.href = `#${h.id}`;
@@ -233,14 +486,14 @@ const slugStr = post.slug;
     }
   }
 
-  const fill   = document.getElementById("sb-prog-fill");
-  const pctEl  = document.getElementById("sb-prog-pct");
+  const fill = document.getElementById("sb-prog-fill");
+  const pctEl = document.getElementById("sb-prog-pct");
 
   function updateProgress() {
     if (!fill || !pctEl) return;
     const scrollTop = window.scrollY;
-    const docH      = document.documentElement.scrollHeight - window.innerHeight;
-    const pct       = docH > 0 ? Math.round((scrollTop / docH) * 100) : 0;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? Math.round((scrollTop / docH) * 100) : 0;
     fill.style.width = `${pct}%`;
     pctEl.textContent = `${pct}%`;
   }
