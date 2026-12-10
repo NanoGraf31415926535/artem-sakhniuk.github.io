@@ -41,6 +41,6 @@ export const timelineDe: TimelineEntry[] = [
     period: "Okt 2025 - Gegenwart",
     title: "Full Stack Softwareentwickler bei Ruth Miskin Training",
     description:
-      "Leite die Entwicklung einer Bildungsplattform mit Flask und React und steigere die Kursabschlussquoten um 25%. Integriere Drittanbieter-APIs zur Verbesserung der Plattformfunktionalität. Nutze Agile-Methoden zur effektiven Verwaltung von Projektzeitplänen.",
+      "Leite die Entwicklung einer Bildungsplattform mit Flask und React und steigere die Kursabschlussquoten um 25%. Integriere Drittanbieter-APIs zur Verbesserung der Plattformfunktionalität. Erweiterte mein Spektrum: Microsoft Azure, Microsoft 365, Graph-API- und BambooHR-Automatisierung, ein KI-Belegprüfer, KI-Datenautomatisierung sowie Cybersicherheit und Aufbewahrungsrichtlinien. Nutze Agile-Methoden zur effektiven Verwaltung von Projektzeitplänen.",
   },
 ];

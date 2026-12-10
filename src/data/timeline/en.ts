@@ -41,6 +41,6 @@ export const timelineEn: TimelineEntry[] = [
     period: "Oct 2025 - Present",
     title: "Full Stack Software Developer at Ruth Miskin Training",
     description:
-      "Spearheading the development of an educational platform using Flask and React, increasing course completion rates by 25%. Integrating third-party APIs to enhance platform functionality. Utilizing Agile methodologies to manage project timelines effectively.",
+      "Spearheading the development of an educational platform using Flask and React, increasing course completion rates by 25%. Integrating third-party APIs to enhance platform functionality. Widening my scope with Microsoft Azure, Microsoft 365, Graph API and BambooHR automation, an AI receipt analyser, AI data automation, and cyber security and data retention policies. Utilizing Agile methodologies to manage project timelines effectively.",
   },
 ];
