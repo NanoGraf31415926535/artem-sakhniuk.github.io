@@ -1,0 +1,51 @@
+---
+import type { Locale } from "@/i18n";
+import { gamesTextFor } from "@/i18n/games";
+import { profile } from "@/data/profile";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Snake from "@/components/games/Snake.astro";
+import Tetris from "@/components/games/Tetris.astro";
+import Pairs from "@/components/games/Pairs.astro";
+import "@/styles/games.css";
+
+export function getStaticPaths() {
+  return [
+    { params: { locale: "en" } },
+    { params: { locale: "uk" } },
+    { params: { locale: "de" } },
+  ];
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const text = gamesTextFor(locale);
+---
+
+<BaseLayout locale={locale} title={`${text.title} - ${profile.name}`} description={text.subtitle}>
+  <Header locale={locale} />
+
+  <main class="min-h-screen pt-28 pb-20 bg-[var(--color-bg-main)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-xs tracking-[0.18em] text-[var(--color-text-tertiary)] mb-3">
+        {text.era}
+      </p>
+      <h1 class="text-[var(--color-text-primary)] text-4xl sm:text-5xl font-bold mb-4">
+        {text.title}
+      </h1>
+      <p class="text-[var(--color-text-secondary)] leading-relaxed max-w-2xl mb-12">
+        {text.subtitle}
+      </p>
+
+      <div class="games-grid">
+        <Snake text={text} />
+        <Tetris text={text} />
+        <Pairs text={text} />
+      </div>
+
+      <p class="games-note">{text.keys}</p>
+    </div>
+  </main>
+
+  <Footer locale={locale} />
+</BaseLayout>

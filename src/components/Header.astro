@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n";
 import { locales, t, localeLabel } from "@/i18n";
 import { profile } from "@/data/profile";
 import { reposTextFor } from "@/i18n/repos";
+import { gamesTextFor } from "@/i18n/games";
 import { Icon } from "astro-icon/components";
 
 export interface Props {
@@ -20,6 +21,7 @@ const navItems: { labelKey?: string; label?: string; href: string }[] = [
   { labelKey: "nav.projects", href: `${base}/${locale}/#projects` },
   { label: reposTextFor(locale).nav, href: `${base}/${locale}/repos/` },
   { labelKey: "nav.blog", href: `${base}/${locale}/blog/` },
+  { label: gamesTextFor(locale).nav, href: `${base}/${locale}/games/` },
   { labelKey: "nav.contact", href: `${base}/${locale}/#contact` },
 ];
 ---
