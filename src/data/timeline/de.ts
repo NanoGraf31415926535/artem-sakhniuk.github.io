@@ -24,7 +24,7 @@ export const timelineDe: TimelineEntry[] = [
   },
   {
     id: 4,
-    period: "Jun 2025 - Gegenwart",
+    period: "Jun 2025 - Okt 2025",
     title: "Full-Stack-Entwickler bei The Code Registry",
     description:
       "Entwickelte skalierbare Web-Plattformen mit Django und Angular, die über 10.000 Benutzer unterstützen. Implementierte CI/CD-Pipelines, die die Bereitstellungszeit um 50% reduzierten. Verbesserte Sicherheitsprotokolle, was zu einer 60%igen Verringerung der Sicherheitslücken führte.",
