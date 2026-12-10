@@ -32,10 +32,10 @@ export const skillsDe: Skill[] = [
     id: "database",
     icon: "lucide:database",
     title: "Datenbanken & Datenmanagement",
-    description: "PostgreSQL, SQL, SQLAlchemy ORM, Datenbankdesign, Datenanalyse",
+    description: "PostgreSQL, SQL, NoSQL, Redis, SQLAlchemy ORM, Datenbankdesign, Datenanalyse",
     percentage: 85,
     details:
-      "Artem entwickelt und verwaltet relationale Datenbanken mit PostgreSQL und SQL. Er verwendet SQLAlchemy für den ORM-basierten Datenzugriff und hat Erfahrung in der Optimierung von Datenbankabfragen zur Verbesserung der Anwendungsleistung um bis zu 40%.",
+      "Artem entwickelt und verwaltet relationale und NoSQL-Datenbanken mit PostgreSQL, SQL, Redis und Dokumentenspeichern. Er verwendet SQLAlchemy für den ORM-basierten Datenzugriff und hat Erfahrung in der Optimierung von Datenbankabfragen zur Verbesserung der Anwendungsleistung um bis zu 40%.",
   },
   {
     id: "data-science",
@@ -50,19 +50,28 @@ export const skillsDe: Skill[] = [
     id: "ai",
     icon: "lucide:brain",
     title: "KI-Integration",
-    description: "OpenAI-APIs, Integration von maschinellem Lernen, KI-gestützte Systeme, LLMs",
+    description: "OpenAI-APIs, LLMs, KI-Training für Trading, KI-Belegprüfer, KI-Datenautomatisierung",
     percentage: 78,
     details:
-      "Artem hat praktische Erfahrung in der Integration von KI-Funktionen in Webanwendungen. Er leitete die Entwicklung eines ChatGPT-basierten Interviewsystems an der Goethe-Universität und hat KI-gesteuerte Personalisierungsfunktionen mit Algorithmen des maschinellen Lernens entwickelt.",
+      "Artem hat praktische Erfahrung in der Integration von KI-Funktionen in Webanwendungen. Er leitete die Entwicklung eines ChatGPT-basierten Interviewsystems an der Goethe-Universität und hat KI-gesteuerte Personalisierungsfunktionen mit Algorithmen des maschinellen Lernens entwickelt. Bei Ruth Miskin Training trainiert er KI-Modelle für Trading, baute einen KI-Belegprüfer und automatisiert Datenarbeit mit KI.",
   },
   {
     id: "tools",
     icon: "lucide:wrench",
     title: "Entwicklungstools",
-    description: "Git, GitHub, Docker, CI/CD, Unit-Testing (Pytest, Unittest), Agile Methoden",
+    description: "Git, GitHub, Docker, CI/CD, Microsoft Azure, Microsoft 365, Outlook, Microsoft Office, Graph-API-Automatisierungen, BambooHR-Automatisierungen, Tests, Agile",
     percentage: 90,
     details:
-      "Artem verwendet Git und GitHub für die Versionskontrolle, Docker für die Containerisierung und implementiert CI/CD-Pipelines für die automatisierte Bereitstellung. Er folgt agilen Methoden und praktiziert gründliches Testen mit Pytest- und Unittest-Frameworks.",
+      "Artem verwendet Git und GitHub für die Versionskontrolle, Docker für die Containerisierung und implementiert CI/CD-Pipelines für die automatisierte Bereitstellung. Bei Ruth Miskin Training arbeitet er mit Microsoft Azure, Microsoft 365, Outlook und Microsoft Office und baut Automatisierungen mit der Microsoft Graph API und BambooHR. Er folgt agilen Methoden und testet mit Pytest und Unittest.",
+  },
+  {
+    id: "security",
+    icon: "lucide:shield",
+    title: "Sicherheit & Datenschutz",
+    description: "Cybersicherheit, Aufbewahrungsrichtlinien für Daten, KI-Datenspeicherung und -schutz",
+    percentage: 80,
+    details:
+      "Bei Ruth Miskin Training arbeitet Artem an Cybersicherheit und schreibt Richtlinien zur Datenaufbewahrung. Er richtet auch sichere Speicherung und Schutz für die Daten ein, die KI-Werkzeuge lesen und schreiben.",
   },
   {
     id: "management",

@@ -32,10 +32,10 @@ export const skillsEn: Skill[] = [
     id: "database",
     icon: "lucide:database",
     title: "Database & Data Management",
-    description: "PostgreSQL, SQL, SQLAlchemy ORM, Database Design, Data Analysis",
+    description: "PostgreSQL, SQL, NoSQL, Redis, SQLAlchemy ORM, Database Design, Data Analysis",
     percentage: 85,
     details:
-      "Artem designs and manages relational databases using PostgreSQL and SQL. He uses SQLAlchemy for ORM-based data access and has experience optimizing database queries to improve application performance by up to 40%.",
+      "Artem designs and manages relational and NoSQL databases using PostgreSQL, SQL, Redis and document stores. He uses SQLAlchemy for ORM-based data access and has experience optimizing database queries to improve application performance by up to 40%.",
   },
   {
     id: "data-science",
@@ -50,19 +50,28 @@ export const skillsEn: Skill[] = [
     id: "ai",
     icon: "lucide:brain",
     title: "AI Integration",
-    description: "OpenAI APIs, Machine Learning Integration, AI-Powered Systems, LLMs",
+    description: "OpenAI APIs, LLMs, AI training for trading, AI receipt analyser, AI data automation",
     percentage: 78,
     details:
-      "Artem has hands-on experience integrating AI capabilities into web applications. He led development of a ChatGPT-based interviewer system at Goethe University and has built AI-driven personalization features using machine learning algorithms.",
+      "Artem has hands-on experience integrating AI capabilities into web applications. He led development of a ChatGPT-based interviewer system at Goethe University and has built AI-driven personalization features using machine learning algorithms. He also trains AI models for trading, built an AI receipt analyser and automates data work with AI at Ruth Miskin Training.",
   },
   {
     id: "tools",
     icon: "lucide:wrench",
     title: "Development Tools",
-    description: "Git, GitHub, Docker, CI/CD, Unit Testing (Pytest, Unittest), Agile Methodologies",
+    description: "Git, GitHub, Docker, CI/CD, Microsoft Azure, Microsoft 365, Outlook, Microsoft Office, Graph API automations, BambooHR automations, Unit Testing, Agile",
     percentage: 90,
     details:
-      "Artem uses Git and GitHub for version control, Docker for containerization, and implements CI/CD pipelines for automated deployment. He follows Agile methodologies and practices thorough testing with Pytest and Unittest frameworks.",
+      "Artem uses Git and GitHub for version control, Docker for containerization, and implements CI/CD pipelines for automated deployment. At Ruth Miskin Training he works with Microsoft Azure, Microsoft 365, Outlook and Microsoft Office, and he builds automation with the Microsoft Graph API and BambooHR. He follows Agile methodologies and tests with Pytest and Unittest.",
+  },
+  {
+    id: "security",
+    icon: "lucide:shield",
+    title: "Security & Data Protection",
+    description: "Cyber security, Data Retention Policies, AI Data Storage and Protection",
+    percentage: 80,
+    details:
+      "At Ruth Miskin Training Artem works on cyber security and writes data retention policies. He also sets up safe storage and protection for the data that AI tools read and write.",
   },
   {
     id: "management",
