@@ -64,6 +64,8 @@ const dustStars = Array.from({ length: 70 }, () => ({
   o: +(0.15 + rand() * 0.5).toFixed(2),
   d: +(rand() * 8).toFixed(2),
 }));
+
+const first = skillList[0];
 ---
 
 <section id="skills" class="py-24 bg-[var(--color-bg-secondary)]">
@@ -114,10 +116,16 @@ const dustStars = Array.from({ length: 70 }, () => ({
           <button
             type="button"
             class="star group"
+            class:list={[{ "is-active": i === 0 }]}
             style={`left:${s.x}%; top:${s.y}%; --star:${s.size}px; transition-delay:${0.3 + i * 0.09}s`}
             data-skill={skill.id}
-            aria-label={`${t("skills.learnMore", locale)}: ${skill.title}`}
+            data-title={skill.title}
+            data-desc={skill.description}
+            data-percent={skill.percentage}
+            aria-label={`${skill.title}: ${skill.description}`}
+            aria-pressed={i === 0 ? "true" : "false"}
           >
+            <span class="star-hit"></span>
             <span class="star-glow"></span>
             <span class="star-core"></span>
             <span class={`star-label star-label--${s.label}`}>
@@ -127,6 +135,21 @@ const dustStars = Array.from({ length: 70 }, () => ({
           </button>
         );
       })}
+    </div>
+
+    <!-- readout: shows the star you hover, tap or focus -->
+    <div class="skill-readout fade-in-section" aria-live="polite">
+      <div class="readout-top">
+        <h3 class="readout-title" data-readout-title>{first.title}</h3>
+        <span class="readout-percent" data-readout-percent>{first.percentage}%</span>
+      </div>
+      <p class="readout-desc" data-readout-desc>{first.description}</p>
+      <div class="readout-bar">
+        <span class="readout-bar-fill" data-readout-bar style={`width:${first.percentage}%`}></span>
+      </div>
+      <button type="button" class="readout-ask" data-readout-ask>
+        {t("hero.askAi", locale)} <span aria-hidden="true">→</span>
+      </button>
     </div>
   </div>
 </section>
@@ -190,6 +213,13 @@ const dustStars = Array.from({ length: 70 }, () => ({
   :global(.skills-sky.visible) .star {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* Bigger tap area, so a phone finger can hit a star. */
+  .star-hit {
+    position: absolute;
+    inset: -16px;
+    border-radius: 9999px;
   }
 
   .star-core {
@@ -257,6 +287,17 @@ const dustStars = Array.from({ length: 70 }, () => ({
     box-shadow:
       0 0 12px rgba(255, 250, 235, 1),
       0 0 34px rgba(196, 170, 110, 0.85);
+  }
+
+  /* The star you are reading right now. */
+  .star.is-active .star-core {
+    box-shadow:
+      0 0 10px rgba(255, 248, 230, 1),
+      0 0 26px rgba(214, 184, 118, 0.9);
+  }
+
+  .star.is-active .star-label {
+    color: #f6ebc9;
   }
 
   .star:focus-visible {
@@ -357,6 +398,108 @@ const dustStars = Array.from({ length: 70 }, () => ({
     text-shadow: 0 0 14px rgba(196, 170, 110, 0.65);
   }
 
+  /* ---- readout card ---- */
+  .skill-readout {
+    position: relative;
+    margin-top: 1rem;
+    padding: 1.35rem 1.5rem 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(216, 198, 144, 0.18);
+    background:
+      radial-gradient(ellipse 70% 120% at 0% 0%, rgba(86, 132, 214, 0.16), transparent 70%),
+      linear-gradient(180deg, #0a1122 0%, #060a15 100%);
+    box-shadow: 0 20px 40px -30px rgba(0, 0, 0, 0.8);
+    min-height: 188px;
+  }
+  @media (min-width: 640px) {
+    .skill-readout {
+      min-height: 172px;
+    }
+  }
+
+  .readout-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .readout-title {
+    font-family: Georgia, "Times New Roman", serif;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 13px;
+    color: #f2e6c4;
+  }
+  @media (min-width: 640px) {
+    .readout-title {
+      font-size: 15px;
+    }
+  }
+
+  .readout-percent {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: rgba(168, 190, 232, 0.75);
+    white-space: nowrap;
+  }
+
+  .readout-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #c9d4e8;
+    margin-bottom: 0.9rem;
+    max-width: 62ch;
+  }
+  @media (min-width: 640px) {
+    .readout-desc {
+      font-size: 14px;
+    }
+  }
+
+  .readout-bar {
+    height: 2px;
+    width: 100%;
+    border-radius: 9999px;
+    background: rgba(168, 190, 232, 0.15);
+    overflow: hidden;
+    margin-bottom: 1.1rem;
+    max-width: 420px;
+  }
+
+  .readout-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, rgba(216, 198, 144, 0.55), #f0e0b4);
+    transition: width 0.5s ease;
+  }
+
+  .readout-ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(216, 198, 144, 0.4);
+    background: rgba(216, 198, 144, 0.06);
+    color: #f2e6c4;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .readout-ask:hover,
+  .readout-ask:focus-visible {
+    background: rgba(216, 198, 144, 0.16);
+    border-color: rgba(216, 198, 144, 0.7);
+    outline: none;
+  }
+
   @keyframes draw-line {
     to {
       stroke-dashoffset: 0;
@@ -392,8 +535,37 @@ const dustStars = Array.from({ length: 70 }, () => ({
 </style>
 
 <script>
-  const sky = document.querySelector(".skills-sky");
-  if (sky) {
+  const sky = document.querySelector(".skills-sky") as HTMLElement | null;
+  const readout = document.querySelector(".skill-readout") as HTMLElement | null;
+
+  if (sky && readout) {
+    const titleEl = readout.querySelector("[data-readout-title]") as HTMLElement;
+    const descEl = readout.querySelector("[data-readout-desc]") as HTMLElement;
+    const percentEl = readout.querySelector("[data-readout-percent]") as HTMLElement;
+    const barEl = readout.querySelector("[data-readout-bar]") as HTMLElement;
+    const askEl = readout.querySelector("[data-readout-ask]") as HTMLElement;
+
+    const stars = Array.from(sky.querySelectorAll(".star")) as HTMLElement[];
+    // The star the readout shows now, and the star the visitor picked.
+    let current: HTMLElement | null = stars[0] ?? null;
+    let pinned: HTMLElement | null = stars[0] ?? null;
+
+    const show = (star: HTMLElement | null) => {
+      if (!star) return;
+      current = star;
+      titleEl.textContent = star.dataset.title ?? "";
+      descEl.textContent = star.dataset.desc ?? "";
+      const percent = star.dataset.percent ?? "";
+      percentEl.textContent = `${percent}%`;
+      barEl.style.width = `${percent}%`;
+      stars.forEach((s) => {
+        const on = s === star;
+        s.classList.toggle("is-active", on);
+        s.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    };
+
+    // Reveal the stars when the section comes into view.
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -404,14 +576,30 @@ const dustStars = Array.from({ length: 70 }, () => ({
     );
     observer.observe(sky);
 
-    sky.querySelectorAll(".star").forEach((star) => {
-      star.addEventListener("click", () => {
-        const skill = star.getAttribute("data-skill");
-        const modal = document.getElementById("ai-chat-modal");
-        if (modal) {
-          modal.dispatchEvent(new CustomEvent("skill-query", { detail: { skill } }));
-        }
+    stars.forEach((star) => {
+      star.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") show(star);
       });
+      star.addEventListener("focus", () => show(star));
+      // On a phone a tap only reads the star. The button asks the AI.
+      star.addEventListener("click", () => {
+        pinned = star;
+        show(star);
+      });
+    });
+
+    // Back to the picked star when the mouse leaves the sky.
+    sky.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse") show(pinned);
+    });
+
+    askEl.addEventListener("click", () => {
+      const modal = document.getElementById("ai-chat-modal");
+      if (modal && current) {
+        modal.dispatchEvent(
+          new CustomEvent("skill-query", { detail: { skill: current.dataset.skill } })
+        );
+      }
     });
   }
 </script>
