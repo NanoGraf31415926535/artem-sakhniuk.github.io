@@ -8,6 +8,30 @@ export interface Props {
 }
 
 const { locale } = Astro.props;
+
+// Plain facts from the text below, kept short for the side sheet.
+const facts: Record<Locale, { label: string; value: string }[]> = {
+  en: [
+    { label: "Location", value: profile.location.en },
+    { label: "Experience", value: "3+ years" },
+    { label: "Education", value: "BSc Biology · Bioinformatics" },
+    { label: "Off the clock", value: "D&D · hiking · sketching" },
+  ],
+  uk: [
+    { label: "Локація", value: profile.location.uk },
+    { label: "Досвід", value: "3+ роки" },
+    { label: "Освіта", value: "Бакалавр біології · біоінформатика" },
+    { label: "Поза кодом", value: "D&D · походи · малювання" },
+  ],
+  de: [
+    { label: "Standort", value: profile.location.de },
+    { label: "Erfahrung", value: "3+ Jahre" },
+    { label: "Ausbildung", value: "BSc Biologie · Bioinformatik" },
+    { label: "Neben dem Code", value: "D&D · Wandern · Skizzieren" },
+  ],
+};
+
+const rows = facts[locale] ?? facts.en;
 ---
 
 <section id="about" class="py-24 bg-[var(--color-bg-secondary)]">
@@ -16,28 +40,130 @@ const { locale } = Astro.props;
       {t("about.title", locale)}
     </h2>
 
-    <div class="grid md:grid-cols-[300px_1fr] gap-12 items-center">
-      <div class="fade-in-section flex justify-center">
-        <div class="relative">
-          <img
-            src={profile.base + "/" + profile.headshotPath}
-            alt="Artem Sakhniuk professional headshot"
-            class="w-64 h-64 sm:w-72 sm:h-72 rounded-full object-cover shadow-xl ring-2 ring-[var(--color-primary)] ring-offset-4 ring-offset-[var(--color-bg-secondary)]"
-            loading="lazy"
-          />
-        </div>
-      </div>
+    <div class="about-grid">
+      <!-- the short sheet, not a second terminal -->
+      <aside class="sheet fade-in-section">
+        <span class="sheet-rune" aria-hidden="true">◆</span>
+        {rows.map((row) => (
+          <div class="fact">
+            <span class="fact-label">{row.label}</span>
+            <span class="fact-value">{row.value}</span>
+          </div>
+        ))}
+        <span class="sheet-rune sheet-rune--foot" aria-hidden="true">◆</span>
+      </aside>
 
-      <div class="fade-in-section space-y-5">
+      <div class="about-text fade-in-section">
         {profile.about[locale].map((paragraph) => (
-          <p class="text-[var(--color-text-secondary)] leading-relaxed text-base sm:text-lg">
-            {paragraph}
-          </p>
+          <p class="about-p">{paragraph}</p>
         ))}
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .about-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  @media (min-width: 860px) {
+    .about-grid {
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 3rem;
+    }
+  }
+
+  .sheet {
+    position: relative;
+    padding: 1.6rem 1.5rem;
+    border-radius: 12px;
+    border: 1px solid rgba(216, 198, 144, 0.32);
+    background: var(--color-card-bg);
+    box-shadow: 0 22px 46px -38px rgba(0, 0, 0, 0.85);
+  }
+
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(216, 198, 144, 0.14);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+
+  .sheet-rune {
+    position: absolute;
+    top: 0.55rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.5rem;
+    color: rgba(216, 198, 144, 0.5);
+  }
+
+  .sheet-rune--foot {
+    top: auto;
+    bottom: 0.55rem;
+  }
+
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px dashed rgba(216, 198, 144, 0.22);
+  }
+
+  .fact:last-of-type {
+    border-bottom: 0;
+  }
+
+  .fact-label {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #a9905f;
+  }
+
+  .fact-value {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-text-primary);
+  }
+
+  .about-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .about-p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--color-text-secondary);
+  }
+
+  @media (min-width: 640px) {
+    .about-p {
+      font-size: 1.05rem;
+    }
+  }
+
+  /* first letter, like the start of a chapter */
+  .about-text > .about-p:first-child::first-letter {
+    float: left;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3.1em;
+    line-height: 0.86;
+    padding: 0.06em 0.14em 0 0;
+    color: #b99a5e;
+  }
+</style>
 
 <script>
   const observer = new IntersectionObserver(
