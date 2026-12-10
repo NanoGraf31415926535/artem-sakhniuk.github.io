@@ -3,7 +3,6 @@ import type { Locale } from "@/i18n";
 import { t, localeData } from "@/i18n";
 import type { Skill } from "@/data/skills";
 import { skills } from "@/data/skills";
-import SkillCard from "./SkillCard.astro";
 
 export interface Props {
   locale: Locale;
@@ -11,6 +10,60 @@ export interface Props {
 
 const { locale } = Astro.props;
 const skillList: Skill[] = localeData(skills, locale);
+
+// Star positions on the map, in percent. Each skill is a star.
+type StarSpot = {
+  x: number;
+  y: number;
+  size: number;
+  label: "top" | "bottom" | "left" | "right";
+};
+
+const spots: Record<string, StarSpot> = {
+  ai: { x: 50, y: 14, size: 13, label: "top" },
+  frontend: { x: 26, y: 31, size: 15, label: "left" },
+  backend: { x: 74, y: 29, size: 15, label: "right" },
+  "core-languages": { x: 50, y: 50, size: 20, label: "bottom" },
+  database: { x: 17, y: 60, size: 12, label: "bottom" },
+  "data-science": { x: 84, y: 56, size: 12, label: "bottom" },
+  tools: { x: 33, y: 84, size: 13, label: "bottom" },
+  management: { x: 66, y: 84, size: 13, label: "bottom" },
+};
+
+const fallback: StarSpot = { x: 50, y: 50, size: 12, label: "bottom" };
+
+// Lines between stars. Together they draw one connected constellation.
+const links: [string, string][] = [
+  ["ai", "core-languages"],
+  ["ai", "frontend"],
+  ["ai", "backend"],
+  ["frontend", "core-languages"],
+  ["backend", "core-languages"],
+  ["core-languages", "database"],
+  ["core-languages", "data-science"],
+  ["core-languages", "tools"],
+  ["core-languages", "management"],
+  ["frontend", "database"],
+  ["backend", "data-science"],
+  ["tools", "management"],
+];
+
+const point = (id: string) => spots[id] ?? fallback;
+
+// Small background stars. Fixed seed, so every build draws the same sky.
+let seed = 7;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+
+const dustStars = Array.from({ length: 70 }, () => ({
+  x: +(rand() * 100).toFixed(2),
+  y: +(rand() * 100).toFixed(2),
+  r: +(0.6 + rand() * 1.4).toFixed(2),
+  o: +(0.15 + rand() * 0.5).toFixed(2),
+  d: +(rand() * 8).toFixed(2),
+}));
 ---
 
 <section id="skills" class="py-24 bg-[var(--color-bg-secondary)]">
@@ -19,10 +72,346 @@ const skillList: Skill[] = localeData(skills, locale);
       {t("skills.title", locale)}
     </h2>
 
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      {skillList.map((skill: Skill) => (
-        <SkillCard skill={skill} locale={locale} />
+    <div class="skills-sky fade-in-section relative rounded-2xl overflow-hidden border border-[#9fb6e0]/15 shadow-2xl shadow-black/40">
+      <!-- night sky -->
+      <div class="absolute inset-0 nebula"></div>
+
+      {dustStars.map((s) => (
+        <span
+          class="dust"
+          style={`left:${s.x}%; top:${s.y}%; width:${s.r * 2}px; height:${s.r * 2}px; opacity:${s.o}; animation-delay:${s.d}s`}
+        />
       ))}
+
+      <!-- the constellation lines -->
+      <svg
+        class="absolute inset-0 w-full h-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {links.map(([a, b], i) => {
+          const p = point(a);
+          const q = point(b);
+          return (
+            <line
+              x1={p.x}
+              y1={p.y}
+              x2={q.x}
+              y2={q.y}
+              class="constellation-line"
+              pathLength="100"
+              style={`animation-delay:${0.2 + i * 0.12}s`}
+            />
+          );
+        })}
+      </svg>
+
+      <!-- the stars -->
+      {skillList.map((skill: Skill, i: number) => {
+        const s = point(skill.id);
+        return (
+          <button
+            type="button"
+            class="star group"
+            style={`left:${s.x}%; top:${s.y}%; --star:${s.size}px; transition-delay:${0.3 + i * 0.09}s`}
+            data-skill={skill.id}
+            aria-label={`${t("skills.learnMore", locale)}: ${skill.title}`}
+          >
+            <span class="star-glow"></span>
+            <span class="star-core"></span>
+            <span class={`star-label star-label--${s.label}`}>
+              <span class="star-title">{skill.title}</span>
+              <span class="star-level">{skill.percentage}%</span>
+            </span>
+          </button>
+        );
+      })}
     </div>
   </div>
 </section>
+
+<style>
+  .skills-sky {
+    height: 520px;
+  }
+  @media (min-width: 640px) {
+    .skills-sky {
+      height: 560px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .skills-sky {
+      height: 620px;
+    }
+  }
+
+  .nebula {
+    background:
+      radial-gradient(ellipse 45% 40% at 50% 50%, rgba(86, 132, 214, 0.22), transparent 70%),
+      radial-gradient(ellipse 40% 35% at 22% 78%, rgba(126, 86, 200, 0.18), transparent 70%),
+      radial-gradient(ellipse 40% 35% at 80% 22%, rgba(70, 150, 190, 0.15), transparent 70%),
+      linear-gradient(180deg, #04060f 0%, #070c1c 45%, #02040a 100%);
+  }
+
+  .dust {
+    position: absolute;
+    border-radius: 9999px;
+    background: #ffffff;
+    animation: dust-twinkle 7s ease-in-out infinite;
+  }
+
+  .constellation-line {
+    stroke: rgba(168, 200, 255, 0.32);
+    stroke-width: 1;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+
+  :global(.skills-sky.visible) .constellation-line {
+    animation: draw-line 1.1s ease-out forwards;
+  }
+
+  .star {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s ease;
+  }
+
+  :global(.skills-sky.visible) .star {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .star-core {
+    position: relative;
+    display: block;
+    width: var(--star);
+    height: var(--star);
+    border-radius: 9999px;
+    background: radial-gradient(circle, #ffffff 0%, #eaf4ff 35%, #a9c9ff 62%, rgba(110, 150, 235, 0) 100%);
+    box-shadow:
+      0 0 8px rgba(220, 236, 255, 0.95),
+      0 0 20px rgba(140, 180, 255, 0.65);
+    animation: star-twinkle 5.5s ease-in-out infinite;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .star::before,
+  .star::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+  }
+
+  .star::before {
+    width: calc(var(--star) * 3.2);
+    height: 1px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(
+      90deg,
+      rgba(210, 228, 255, 0) 0%,
+      rgba(226, 238, 255, 0.55) 50%,
+      rgba(210, 228, 255, 0) 100%
+    );
+  }
+
+  .star::after {
+    width: 1px;
+    height: calc(var(--star) * 3.2);
+    transform: translate(-50%, -50%);
+    background: linear-gradient(
+      180deg,
+      rgba(210, 228, 255, 0) 0%,
+      rgba(226, 238, 255, 0.55) 50%,
+      rgba(210, 228, 255, 0) 100%
+    );
+  }
+
+  .star-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--star) * 2.6);
+    height: calc(var(--star) * 2.6);
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(150, 190, 255, 0.28) 0%, rgba(150, 190, 255, 0) 70%);
+    pointer-events: none;
+  }
+
+  .star:hover .star-core,
+  .star:focus-visible .star-core {
+    transform: scale(1.35);
+    box-shadow:
+      0 0 12px rgba(255, 250, 235, 1),
+      0 0 34px rgba(196, 170, 110, 0.85);
+  }
+
+  .star:focus-visible {
+    outline: 2px solid rgba(216, 198, 144, 0.9);
+    outline-offset: 6px;
+    border-radius: 9999px;
+  }
+
+  .star-label {
+    position: absolute;
+    display: block;
+    white-space: nowrap;
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 9px;
+    color: rgba(226, 214, 178, 0.85);
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.85);
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+    pointer-events: none;
+  }
+  @media (min-width: 640px) {
+    .star-label {
+      font-size: 11px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .star-label {
+      font-size: 12px;
+    }
+  }
+
+  .star-title {
+    display: block;
+  }
+
+  .star-level {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.85em;
+    letter-spacing: 0.1em;
+    color: rgba(168, 190, 232, 0.6);
+  }
+
+  .star-label--top {
+    left: 50%;
+    bottom: calc(100% + 12px);
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  .star-label--bottom {
+    left: 50%;
+    top: calc(100% + 12px);
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  .star-label--left {
+    right: calc(100% + 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: right;
+  }
+  .star-label--right {
+    left: calc(100% + 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+
+  /* Narrow screens: stack the labels under every star so nothing is cut off. */
+  @media (max-width: 639px) {
+    .star-label,
+    .star-label--top,
+    .star-label--bottom,
+    .star-label--left,
+    .star-label--right {
+      left: 50%;
+      right: auto;
+      top: calc(100% + 8px);
+      bottom: auto;
+      transform: translateX(-50%);
+      text-align: center;
+      white-space: normal;
+      font-size: 8px;
+      line-height: 1.35;
+      letter-spacing: 0.06em;
+      max-width: 92px;
+    }
+
+    .star-level {
+      display: none;
+    }
+  }
+
+  .star:hover .star-label,
+  .star:focus-visible .star-label {
+    color: #f4e7c3;
+    text-shadow: 0 0 14px rgba(196, 170, 110, 0.65);
+  }
+
+  @keyframes draw-line {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes star-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes dust-twinkle {
+    0%,
+    100% {
+      opacity: 0.9;
+    }
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star-core,
+    .dust {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const sky = document.querySelector(".skills-sky");
+  if (sky) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("visible");
+        });
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(sky);
+
+    sky.querySelectorAll(".star").forEach((star) => {
+      star.addEventListener("click", () => {
+        const skill = star.getAttribute("data-skill");
+        const modal = document.getElementById("ai-chat-modal");
+        if (modal) {
+          modal.dispatchEvent(new CustomEvent("skill-query", { detail: { skill } }));
+        }
+      });
+    });
+  }
+</script>
