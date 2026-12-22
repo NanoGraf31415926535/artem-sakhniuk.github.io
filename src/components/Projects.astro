@@ -19,101 +19,211 @@ const ledByLabel: Record<Locale, string> = {
 };
 ---
 
-<section id="projects" class="py-24 bg-[var(--color-bg-main)]">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-    <h2 class="text-[var(--color-text-primary)] text-4xl sm:text-5xl font-bold text-center mb-16 fade-in-section">
-      {t("projects.title", locale)}
-    </h2>
+<section id="projects" class="gf-section">
+  <div class="gf-wrap">
+    <h2 class="gf-title">{t("projects.title", locale)}</h2>
 
-    <div class="space-y-6">
+    <div class="project-list">
       {projectList.map((project: Project) => (
-        <article
-          class="project-card fade-in-section rounded-2xl border border-[var(--color-border-light)] bg-[var(--color-card-bg)] shadow-lg shadow-[var(--color-card-shadow)] p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-        >
-          <div class="flex items-start gap-4">
-            <div class="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-[var(--color-border-light)]">
+        <article class="gf-card project">
+          <div class="project-head">
+            <div class="project-logo">
               <img
                 src={`${profile.base}/${project.logo}`}
                 alt={`${project.company} logo`}
-                width="56"
-                height="56"
+                width="40"
+                height="40"
                 loading="lazy"
-                class="w-full h-full object-cover"
               />
             </div>
-            <div class="min-w-0 flex-1">
-              <h3 class="text-lg sm:text-xl font-bold text-[var(--color-text-primary)] leading-snug">
-                {project.role}
-              </h3>
-              <p class="mt-1 text-sm text-[var(--color-text-secondary)]">
+            <div class="project-heading">
+              <h3 class="project-role">{project.role}</h3>
+              <p class="project-meta">
                 {project.companyUrl ? (
                   <a
                     href={project.companyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="font-medium text-[var(--color-text-primary)] hover:underline"
+                    class="project-company"
                   >
                     {project.company}
                   </a>
                 ) : (
-                  <span class="font-medium text-[var(--color-text-primary)]">{project.company}</span>
+                  <span class="project-company project-company--plain">{project.company}</span>
                 )}
-                <span class="mx-1.5 text-[var(--color-text-tertiary)]">·</span>
-                <span>{project.period}</span>
+                <span class="project-sep" aria-hidden="true">·</span>
+                <span class="project-period">{project.period}</span>
               </p>
             </div>
           </div>
 
-          <p class="mt-4 text-[var(--color-text-secondary)] leading-relaxed">
-            {project.summary}
-          </p>
+          <p class="project-summary">{project.summary}</p>
 
-          <ul class="mt-3 space-y-1.5 pl-5 list-disc text-sm text-[var(--color-text-secondary)] leading-relaxed">
+          <ul class="project-points">
             {project.highlights.map((item: string) => (
               <li>{item}</li>
             ))}
           </ul>
 
+          <div class="project-foot">
+            {project.tags.map((tag: string) => (
+              <span class="gf-badge">{tag}</span>
+            ))}
+          </div>
+
           {project.ceo && (
-            <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--color-bg-tertiary)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)]">
-              <Icon name="lucide:crown" class="w-3.5 h-3.5 shrink-0" />
+            <p class="project-led">
+              <Icon name="lucide:crown" class="w-3.5 h-3.5" />
               <span>
                 {ledByLabel[locale]}{" "}
-                <span class="font-semibold text-[var(--color-text-primary)]">{project.ceo.name}</span>,{" "}
-                {project.ceo.role}
+                <strong>{project.ceo.name}</strong>, {project.ceo.role}
               </span>
             </p>
           )}
-
-          <div class="mt-4 flex flex-wrap gap-2">
-            {project.tags.map((tag: string) => (
-              <span class="px-3 py-1 text-xs font-medium rounded-full bg-[var(--color-text-tertiary)]/10 text-[var(--color-text-secondary)]">
-                {tag}
-              </span>
-            ))}
-          </div>
         </article>
       ))}
     </div>
   </div>
 </section>
 
-<script>
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-        }
-      });
-    },
-    { threshold: 0.1 }
-  );
+<style>
+  .project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
 
-  document
-    .querySelectorAll(".project-card")
-    .forEach((el, i) => {
-      (el as HTMLElement).style.transitionDelay = `${i * 0.1}s`;
-      observer.observe(el);
-    });
-</script>
+  .project {
+    padding: 1rem 1.1rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .project:hover {
+    border-color: var(--color-accent-border);
+  }
+
+  .project-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .project-logo {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-light);
+    background: var(--color-bg-main);
+  }
+
+  .project-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .project-heading {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .project-role {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-text-primary);
+  }
+
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem 0.45rem;
+    margin: 0.2rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-text-tertiary);
+  }
+
+  .project-company {
+    color: var(--color-accent);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .project-company:hover {
+    text-decoration: underline;
+  }
+
+  .project-company--plain {
+    color: var(--color-text-secondary);
+  }
+
+  .project-summary {
+    margin: 0.7rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+  }
+
+  .project-points {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+
+  .project-points li {
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .project-points li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+  }
+
+  .project-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.85rem;
+  }
+
+  .project-led {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.7rem 0 0;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.5;
+    color: var(--color-text-tertiary);
+  }
+
+  .project-led :global(svg) {
+    color: var(--color-accent);
+    flex: 0 0 auto;
+  }
+
+  .project-led strong {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+</style>

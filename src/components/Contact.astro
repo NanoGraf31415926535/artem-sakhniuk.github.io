@@ -9,30 +9,27 @@ export interface Props {
 }
 
 const { locale } = Astro.props;
+const base = profile.base;
+
+const cvLabel: Record<Locale, string> = {
+  en: "Download CV",
+  uk: "Завантажити резюме",
+  de: "Lebenslauf herunterladen",
+};
 ---
 
-<section id="contact" class="py-24 bg-[var(--color-bg-secondary)]">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-    <h2 class="text-[var(--color-text-primary)] text-4xl sm:text-5xl font-bold text-center mb-16 fade-in-section">
-      {t("contact.title", locale)}
-    </h2>
+<section id="contact" class="gf-section">
+  <div class="gf-wrap">
+    <h2 class="gf-title">{t("contact.title", locale)}</h2>
 
-    <div class="grid md:grid-cols-[300px_1fr] gap-12 fade-in-section">
+    <div class="contact-grid">
       <!-- Contact Links -->
-      <div class="space-y-4">
-        <a
-          href={`mailto:${profile.email}`}
-          class="flex items-center gap-3 p-4 rounded-xl transition-all duration-200 group"
-          class:list={[
-            "bg-[var(--color-card-bg)] hover:shadow-md hover:shadow-[var(--color-card-shadow)]",
-          ]}
-        >
-          <Icon
-            name="lucide:mail"
-            class="w-5 h-5 text-[var(--color-text-secondary)]"
-          />
-          <span class="text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">
-            {t("contact.emailMe", locale)}
+      <div class="contact-links">
+        <a href={`mailto:${profile.email}`} class="gf-card contact-link">
+          <Icon name="lucide:mail" class="w-4 h-4 contact-icon" />
+          <span class="contact-text">
+            <span class="contact-label">{t("contact.emailMe", locale)}</span>
+            <span class="contact-value">{profile.email}</span>
           </span>
         </a>
 
@@ -40,17 +37,12 @@ const { locale } = Astro.props;
           href={profile.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          class="flex items-center gap-3 p-4 rounded-xl transition-all duration-200 group"
-          class:list={[
-            "bg-[var(--color-card-bg)] hover:shadow-md hover:shadow-[var(--color-card-shadow)]",
-          ]}
+          class="gf-card contact-link"
         >
-          <Icon
-            name="lucide:linkedin"
-            class="w-5 h-5 text-[var(--color-text-secondary)]"
-          />
-          <span class="text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">
-            {t("contact.linkedin", locale)}
+          <Icon name="lucide:linkedin" class="w-4 h-4 contact-icon" />
+          <span class="contact-text">
+            <span class="contact-label">{t("contact.linkedin", locale)}</span>
+            <span class="contact-value">artem-sakhniuk</span>
           </span>
         </a>
 
@@ -58,33 +50,32 @@ const { locale } = Astro.props;
           href={profile.github}
           target="_blank"
           rel="noopener noreferrer"
-          class="flex items-center gap-3 p-4 rounded-xl transition-all duration-200 group"
-          class:list={[
-            "bg-[var(--color-card-bg)] hover:shadow-md hover:shadow-[var(--color-card-shadow)]",
-          ]}
+          class="gf-card contact-link"
         >
-          <Icon
-            name="lucide:github"
-            class="w-5 h-5 text-[var(--color-text-secondary)]"
-          />
-          <span class="text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">
-            {t("contact.github", locale)}
+          <Icon name="lucide:github" class="w-4 h-4 contact-icon" />
+          <span class="contact-text">
+            <span class="contact-label">{t("contact.github", locale)}</span>
+            <span class="contact-value">NanoGraf31415926535</span>
+          </span>
+        </a>
+
+        <a href={`tel:${profile.phone}`} class="gf-card contact-link">
+          <Icon name="lucide:phone" class="w-4 h-4 contact-icon" />
+          <span class="contact-text">
+            <span class="contact-label">{t("contact.callMe", locale)}</span>
+            <span class="contact-value">{profile.phone}</span>
           </span>
         </a>
 
         <a
-          href={`tel:${profile.phone}`}
-          class="flex items-center gap-3 p-4 rounded-xl transition-all duration-200 group"
-          class:list={[
-            "bg-[var(--color-card-bg)] hover:shadow-md hover:shadow-[var(--color-card-shadow)]",
-          ]}
+          href={`${base}/${profile.cvPath}`}
+          download="Artem_Sakhniuk_CV.pdf"
+          class="gf-card contact-link"
         >
-          <Icon
-            name="lucide:phone"
-            class="w-5 h-5 text-[var(--color-text-secondary)]"
-          />
-          <span class="text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">
-            {t("contact.callMe", locale)}
+          <Icon name="lucide:download" class="w-4 h-4 contact-icon" />
+          <span class="contact-text">
+            <span class="contact-label">{cvLabel[locale] ?? cvLabel.en}</span>
+            <span class="contact-value">PDF</span>
           </span>
         </a>
       </div>
@@ -94,80 +85,154 @@ const { locale } = Astro.props;
         id="contact-form"
         action="https://formspree.io/f/movlgnaa"
         method="POST"
-        class="space-y-5"
-        class:list={["bg-[var(--color-card-bg)] p-8 rounded-xl shadow-lg shadow-[var(--color-card-shadow)]"]}
+        class="gf-card contact-form"
       >
-        <div>
-          <label for="name" class="block text-sm font-medium mb-2 text-[var(--color-text-primary)]">
-            {t("contact.yourName", locale)}
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            required
-            class="w-full px-4 py-3 rounded-lg border transition-colors duration-200 outline-none"
-            class:list={[
-              "bg-[var(--color-bg-main)] border-[var(--color-border-light)] text-[var(--color-text-primary)] focus:border-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-text-primary)]/20",
-            ]}
-          />
+        <div class="field">
+          <label for="name" class="field-label">{t("contact.yourName", locale)}</label>
+          <input type="text" id="name" name="name" required class="field-input" />
         </div>
 
-        <div>
-          <label for="email" class="block text-sm font-medium mb-2 text-[var(--color-text-primary)]">
-            {t("contact.yourEmail", locale)}
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            required
-            class="w-full px-4 py-3 rounded-lg border transition-colors duration-200 outline-none"
-            class:list={[
-              "bg-[var(--color-bg-main)] border-[var(--color-border-light)] text-[var(--color-text-primary)] focus:border-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-text-primary)]/20",
-            ]}
-          />
+        <div class="field">
+          <label for="email" class="field-label">{t("contact.yourEmail", locale)}</label>
+          <input type="email" id="email" name="email" required class="field-input" />
         </div>
 
-        <div>
-          <label for="subject" class="block text-sm font-medium mb-2 text-[var(--color-text-primary)]">
-            {t("contact.subject", locale)}
-          </label>
-          <input
-            type="text"
-            id="subject"
-            name="subject"
-            required
-            class="w-full px-4 py-3 rounded-lg border transition-colors duration-200 outline-none"
-            class:list={[
-              "bg-[var(--color-bg-main)] border-[var(--color-border-light)] text-[var(--color-text-primary)] focus:border-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-text-primary)]/20",
-            ]}
-          />
+        <div class="field">
+          <label for="subject" class="field-label">{t("contact.subject", locale)}</label>
+          <input type="text" id="subject" name="subject" required class="field-input" />
         </div>
 
-        <div>
-          <label for="message" class="block text-sm font-medium mb-2 text-[var(--color-text-primary)]">
-            {t("contact.message", locale)}
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            required
-            rows={5}
-            class="w-full px-4 py-3 rounded-lg border transition-colors duration-200 outline-none resize-vertical"
-            class:list={[
-              "bg-[var(--color-bg-main)] border-[var(--color-border-light)] text-[var(--color-text-primary)] focus:border-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-text-primary)]/20",
-            ]}
-          ></textarea>
+        <div class="field">
+          <label for="message" class="field-label">{t("contact.message", locale)}</label>
+          <textarea id="message" name="message" required rows={4} class="field-input resize-vertical"></textarea>
         </div>
 
-        <button
-          type="submit"
-          class="w-full py-3 rounded-full font-semibold transition-all duration-300 gradient-bg hover:scale-[1.02] hover:shadow-lg active:scale-95"
-        >
+        <button type="submit" class="submit-btn">
           {t("contact.sendMessage", locale)}
+          <span aria-hidden="true">→</span>
         </button>
       </form>
     </div>
   </div>
 </section>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .contact-link:hover {
+    border-color: var(--color-accent-border);
+  }
+
+  .contact-link :global(.contact-icon) {
+    flex: 0 0 auto;
+    color: var(--color-accent);
+  }
+
+  .contact-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .contact-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .contact-value {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-tertiary);
+    overflow-wrap: anywhere;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: 6px;
+    background: var(--color-bg-main);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .field-input:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-accent-dim);
+  }
+
+  .submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 6px;
+    background: var(--color-accent);
+    color: #0a0a0a;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+  }
+
+  .submit-btn:hover {
+    filter: brightness(1.1);
+  }
+</style>

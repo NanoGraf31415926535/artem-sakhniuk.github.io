@@ -4,15 +4,31 @@ import { Icon } from "astro-icon/components";
 
 <button
   id="scroll-top-btn"
-  class="fixed bottom-20 right-6 z-40 w-12 h-12 rounded-full shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer"
-  class:list={[
-    "gradient-bg",
-    "opacity-0 invisible translate-y-4",
-  ]}
+  class="scroll-top fixed bottom-5 right-4 z-40 cursor-pointer"
+  class:list={["opacity-0 invisible translate-y-4"]}
   aria-label="Scroll to top"
 >
-  <Icon name="lucide:arrow-up" class="w-5 h-5 mx-auto" />
+  <Icon name="lucide:arrow-up" class="w-4 h-4 mx-auto" />
 </button>
+
+<style>
+  .scroll-top {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 8px;
+    background: var(--color-card-bg);
+    color: var(--color-text-secondary);
+    transition: opacity 0.25s ease, transform 0.25s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .scroll-top:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent-border);
+  }
+</style>
 
 <script>
   const btn = document.getElementById("scroll-top-btn")!;

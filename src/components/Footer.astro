@@ -11,27 +11,59 @@ export interface Props {
 const { locale } = Astro.props;
 ---
 
-<footer
-  class="py-8 text-center border-t"
-  class:list={[
-    "bg-[var(--color-bg-main)] border-[var(--color-border-light)]",
-  ]}
->
-  <div class="max-w-6xl mx-auto px-4">
-    <p class="text-sm text-[var(--color-text-tertiary)] mb-3">
-      {t("footer.builtWith", locale).replace("{year}", String(new Date().getFullYear())).replace("{name}", locale === "uk" ? profile.nameUk : profile.name)}
+<footer class="site-footer">
+  <div class="gf-wrap footer-inner">
+    <p class="footer-text">
+      {t("footer.builtWith", locale)
+        .replace("{year}", String(new Date().getFullYear()))
+        .replace("{name}", locale === "uk" ? profile.nameUk : profile.name)}
     </p>
-    <a
-      href={profile.repo}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="inline-flex items-center gap-2 text-sm font-medium transition-colors duration-200"
-      class:list={[
-        "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]",
-      ]}
-    >
-      <Icon name="lucide:external-link" class="w-4 h-4" />
+    <a href={profile.repo} target="_blank" rel="noopener noreferrer" class="footer-link">
+      <Icon name="lucide:star" class="w-3.5 h-3.5" />
       {t("footer.viewSource", locale)}
     </a>
   </div>
 </footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-border-light);
+    background: var(--color-bg-main);
+    padding: 1.5rem 0;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  @media (min-width: 640px) {
+    .footer-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+    }
+  }
+
+  .footer-text {
+    margin: 0;
+    color: var(--color-text-tertiary);
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-text-secondary);
+    transition: color 0.2s ease;
+  }
+
+  .footer-link:hover {
+    color: var(--color-accent);
+  }
+</style>
