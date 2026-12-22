@@ -13,19 +13,17 @@ const { locale } = Astro.props;
 const facts: FunFact[] = localeData(funFacts, locale);
 ---
 
-<section class="pb-24 bg-[var(--color-bg-secondary)]">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 fade-in-section">
-    <div class="facts-head">
-      <span class="facts-rule" aria-hidden="true"></span>
-      <h3 class="facts-title">{t("funFacts.title", locale)}</h3>
-      <span class="facts-rule facts-rule--end" aria-hidden="true"></span>
-    </div>
+<section class="gf-section funfacts">
+  <div class="gf-wrap">
+    <h3 class="facts-title">
+      <span aria-hidden="true">###</span> {t("funFacts.title", locale)}
+    </h3>
 
     <div class="facts-grid">
       {facts.map((fact: FunFact) => (
-        <div class="note">
+        <div class="gf-card note">
           <span class="note-icon" aria-hidden="true">
-            <Icon name={fact.icon} class="w-4 h-4" />
+            <Icon name={fact.icon} class="w-3.5 h-3.5" />
           </span>
           <p class="note-text">{fact.text}</p>
         </div>
@@ -35,48 +33,29 @@ const facts: FunFact[] = localeData(funFacts, locale);
 </section>
 
 <style>
-  .facts-head {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.9rem;
-    margin-bottom: 1.75rem;
-  }
-
-  .facts-rule {
-    flex: 1 1 0;
-    max-width: 120px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(216, 198, 144, 0.5));
-  }
-
-  .facts-rule--end {
-    background: linear-gradient(90deg, rgba(216, 198, 144, 0.5), transparent);
+  .funfacts {
+    padding-top: 0;
   }
 
   .facts-title {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #a9905f;
-    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
   }
 
-  .facts-title::before,
-  .facts-title::after {
-    content: "◆";
-    font-size: 0.5rem;
-    color: rgba(216, 198, 144, 0.7);
+  .facts-title span {
+    color: var(--color-accent);
   }
 
   .facts-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.9rem;
+    gap: 0.65rem;
   }
 
   @media (min-width: 640px) {
@@ -94,48 +73,30 @@ const facts: FunFact[] = localeData(funFacts, locale);
   .note {
     display: flex;
     align-items: flex-start;
-    gap: 0.7rem;
-    padding: 1rem 1.05rem;
-    border-radius: 12px;
-    border: 1px solid var(--color-border-light);
-    background: var(--color-card-bg);
-    transition: border-color 0.25s ease, transform 0.25s ease;
+    gap: 0.6rem;
+    padding: 0.8rem 0.85rem;
+    transition: border-color 0.2s ease;
   }
 
   .note:hover {
-    border-color: rgba(216, 198, 144, 0.6);
-    transform: translateY(-2px);
+    border-color: var(--color-accent-border);
   }
 
   .note-icon {
     flex: 0 0 auto;
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    border: 1px solid rgba(216, 198, 144, 0.42);
-    color: #b99a5e;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--color-accent-dim);
+    color: var(--color-accent);
   }
 
   .note-text {
-    font-size: 0.85rem;
+    margin: 0;
+    font-size: 0.8rem;
     line-height: 1.55;
     color: var(--color-text-secondary);
   }
 </style>
-
-<script>
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-        }
-      });
-    },
-    { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-  );
-
-  document.querySelectorAll(".fade-in-section").forEach((el) => observer.observe(el));
-</script>

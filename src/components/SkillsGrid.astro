@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n";
 import { t, localeData } from "@/i18n";
 import type { Skill } from "@/data/skills";
 import { skills } from "@/data/skills";
+import { Icon } from "astro-icon/components";
 
 export interface Props {
   locale: Locale;
@@ -10,599 +11,116 @@ export interface Props {
 
 const { locale } = Astro.props;
 const skillList: Skill[] = localeData(skills, locale);
-
-// Star positions on the map, in percent. Each skill is a star.
-type StarSpot = {
-  x: number;
-  y: number;
-  size: number;
-  label: "top" | "bottom" | "left" | "right";
-};
-
-const spots: Record<string, StarSpot> = {
-  ai: { x: 50, y: 14, size: 13, label: "top" },
-  frontend: { x: 26, y: 31, size: 15, label: "left" },
-  backend: { x: 74, y: 29, size: 15, label: "right" },
-  "core-languages": { x: 50, y: 50, size: 20, label: "bottom" },
-  database: { x: 17, y: 60, size: 12, label: "bottom" },
-  "data-science": { x: 84, y: 56, size: 12, label: "bottom" },
-  tools: { x: 33, y: 84, size: 13, label: "bottom" },
-  security: { x: 84, y: 80, size: 12, label: "bottom" },
-  management: { x: 60, y: 86, size: 13, label: "bottom" },
-};
-
-const fallback: StarSpot = { x: 50, y: 50, size: 12, label: "bottom" };
-
-// Lines between stars. Together they draw one connected constellation.
-const links: [string, string][] = [
-  ["ai", "core-languages"],
-  ["ai", "frontend"],
-  ["ai", "backend"],
-  ["frontend", "core-languages"],
-  ["backend", "core-languages"],
-  ["core-languages", "database"],
-  ["core-languages", "data-science"],
-  ["core-languages", "tools"],
-  ["core-languages", "management"],
-  ["frontend", "database"],
-  ["backend", "data-science"],
-  ["tools", "management"],
-  ["security", "data-science"],
-  ["security", "management"],
-];
-
-const point = (id: string) => spots[id] ?? fallback;
-
-// Small background stars. Fixed seed, so every build draws the same sky.
-let seed = 7;
-const rand = () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
-
-const dustStars = Array.from({ length: 70 }, () => ({
-  x: +(rand() * 100).toFixed(2),
-  y: +(rand() * 100).toFixed(2),
-  r: +(0.6 + rand() * 1.4).toFixed(2),
-  o: +(0.15 + rand() * 0.5).toFixed(2),
-  d: +(rand() * 8).toFixed(2),
-}));
-
-const first = skillList[0];
 ---
 
-<section id="skills" class="py-24 bg-[var(--color-bg-secondary)]">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <h2 class="text-[var(--color-text-primary)] text-4xl sm:text-5xl font-bold text-center mb-16 fade-in-section">
-      {t("skills.title", locale)}
-    </h2>
+<section id="skills" class="gf-section">
+  <div class="gf-wrap">
+    <h2 class="gf-title">{t("skills.title", locale)}</h2>
 
-    <div class="skills-sky fade-in-section relative rounded-2xl overflow-hidden border border-[#9fb6e0]/15 shadow-2xl shadow-black/40">
-      <!-- night sky -->
-      <div class="absolute inset-0 nebula"></div>
-
-      {dustStars.map((s) => (
-        <span
-          class="dust"
-          style={`left:${s.x}%; top:${s.y}%; width:${s.r * 2}px; height:${s.r * 2}px; opacity:${s.o}; animation-delay:${s.d}s`}
-        />
-      ))}
-
-      <!-- the constellation lines -->
-      <svg
-        class="absolute inset-0 w-full h-full"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        {links.map(([a, b], i) => {
-          const p = point(a);
-          const q = point(b);
-          return (
-            <line
-              x1={p.x}
-              y1={p.y}
-              x2={q.x}
-              y2={q.y}
-              class="constellation-line"
-              pathLength="100"
-              style={`animation-delay:${0.2 + i * 0.12}s`}
-            />
-          );
-        })}
-      </svg>
-
-      <!-- the stars -->
-      {skillList.map((skill: Skill, i: number) => {
-        const s = point(skill.id);
-        return (
-          <button
-            type="button"
-            class="star group"
-            class:list={[{ "is-active": i === 0 }]}
-            style={`left:${s.x}%; top:${s.y}%; --star:${s.size}px; transition-delay:${0.3 + i * 0.09}s`}
-            data-skill={skill.id}
-            data-title={skill.title}
-            data-desc={skill.description}
-            data-percent={skill.percentage}
-            aria-label={`${skill.title}: ${skill.description}`}
-            aria-pressed={i === 0 ? "true" : "false"}
-          >
-            <span class="star-hit"></span>
-            <span class="star-glow"></span>
-            <span class="star-core"></span>
-            <span class={`star-label star-label--${s.label}`}>
-              <span class="star-title">{skill.title}</span>
-              <span class="star-level">{skill.percentage}%</span>
+    <div class="skills-grid">
+      {skillList.map((skill: Skill) => (
+        <article class="gf-card skill">
+          <div class="skill-head">
+            <span class="skill-icon" aria-hidden="true">
+              <Icon name={skill.icon} class="w-4 h-4" />
             </span>
-          </button>
-        );
-      })}
-    </div>
-
-    <!-- readout: shows the star you hover, tap or focus -->
-    <div class="skill-readout fade-in-section" aria-live="polite">
-      <div class="readout-top">
-        <h3 class="readout-title" data-readout-title>{first.title}</h3>
-        <span class="readout-percent" data-readout-percent>{first.percentage}%</span>
-      </div>
-      <p class="readout-desc" data-readout-desc>{first.description}</p>
-      <div class="readout-bar">
-        <span class="readout-bar-fill" data-readout-bar style={`width:${first.percentage}%`}></span>
-      </div>
-      <button type="button" class="readout-ask" data-readout-ask>
-        {t("hero.askAi", locale)} <span aria-hidden="true">→</span>
-      </button>
+            <h3 class="skill-title">{skill.title}</h3>
+            <span class="skill-percent">{skill.percentage}%</span>
+          </div>
+          <p class="skill-desc">{skill.description}</p>
+          <div class="skill-bar" aria-hidden="true">
+            <span class="skill-bar-fill" style={`width:${skill.percentage}%`}></span>
+          </div>
+        </article>
+      ))}
     </div>
   </div>
 </section>
 
 <style>
-  .skills-sky {
-    height: 520px;
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
   }
+
   @media (min-width: 640px) {
-    .skills-sky {
-      height: 560px;
+    .skills-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+
   @media (min-width: 1024px) {
-    .skills-sky {
-      height: 620px;
+    .skills-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .nebula {
-    background:
-      radial-gradient(ellipse 45% 40% at 50% 50%, rgba(86, 132, 214, 0.22), transparent 70%),
-      radial-gradient(ellipse 40% 35% at 22% 78%, rgba(126, 86, 200, 0.18), transparent 70%),
-      radial-gradient(ellipse 40% 35% at 80% 22%, rgba(70, 150, 190, 0.15), transparent 70%),
-      linear-gradient(180deg, #04060f 0%, #070c1c 45%, #02040a 100%);
-  }
-
-  .dust {
-    position: absolute;
-    border-radius: 9999px;
-    background: #ffffff;
-    animation: dust-twinkle 7s ease-in-out infinite;
-  }
-
-  .constellation-line {
-    stroke: rgba(168, 200, 255, 0.32);
-    stroke-width: 1;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-  }
-
-  :global(.skills-sky.visible) .constellation-line {
-    animation: draw-line 1.1s ease-out forwards;
-  }
-
-  .star {
-    position: absolute;
-    transform: translate(-50%, -50%) scale(0.6);
-    opacity: 0;
-    padding: 0;
-    background: none;
-    border: none;
-    cursor: pointer;
-    transition:
-      opacity 0.7s ease,
-      transform 0.7s ease;
-  }
-
-  :global(.skills-sky.visible) .star {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-
-  /* Bigger tap area, so a phone finger can hit a star. */
-  .star-hit {
-    position: absolute;
-    inset: -16px;
-    border-radius: 9999px;
-  }
-
-  .star-core {
-    position: relative;
-    display: block;
-    width: var(--star);
-    height: var(--star);
-    border-radius: 9999px;
-    background: radial-gradient(circle, #ffffff 0%, #eaf4ff 35%, #a9c9ff 62%, rgba(110, 150, 235, 0) 100%);
-    box-shadow:
-      0 0 8px rgba(220, 236, 255, 0.95),
-      0 0 20px rgba(140, 180, 255, 0.65);
-    animation: star-twinkle 5.5s ease-in-out infinite;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .star::before,
-  .star::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    pointer-events: none;
-  }
-
-  .star::before {
-    width: calc(var(--star) * 3.2);
-    height: 1px;
-    transform: translate(-50%, -50%);
-    background: linear-gradient(
-      90deg,
-      rgba(210, 228, 255, 0) 0%,
-      rgba(226, 238, 255, 0.55) 50%,
-      rgba(210, 228, 255, 0) 100%
-    );
-  }
-
-  .star::after {
-    width: 1px;
-    height: calc(var(--star) * 3.2);
-    transform: translate(-50%, -50%);
-    background: linear-gradient(
-      180deg,
-      rgba(210, 228, 255, 0) 0%,
-      rgba(226, 238, 255, 0.55) 50%,
-      rgba(210, 228, 255, 0) 100%
-    );
-  }
-
-  .star-glow {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: calc(var(--star) * 2.6);
-    height: calc(var(--star) * 2.6);
-    transform: translate(-50%, -50%);
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgba(150, 190, 255, 0.28) 0%, rgba(150, 190, 255, 0) 70%);
-    pointer-events: none;
-  }
-
-  .star:hover .star-core,
-  .star:focus-visible .star-core {
-    transform: scale(1.35);
-    box-shadow:
-      0 0 12px rgba(255, 250, 235, 1),
-      0 0 34px rgba(196, 170, 110, 0.85);
-  }
-
-  /* The star you are reading right now. */
-  .star.is-active .star-core {
-    box-shadow:
-      0 0 10px rgba(255, 248, 230, 1),
-      0 0 26px rgba(214, 184, 118, 0.9);
-  }
-
-  .star.is-active .star-label {
-    color: #f6ebc9;
-  }
-
-  .star:focus-visible {
-    outline: 2px solid rgba(216, 198, 144, 0.9);
-    outline-offset: 6px;
-    border-radius: 9999px;
-  }
-
-  .star-label {
-    position: absolute;
-    display: block;
-    white-space: nowrap;
-    font-family: Georgia, "Times New Roman", serif;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    font-size: 9px;
-    color: rgba(226, 214, 178, 0.85);
-    text-shadow: 0 0 10px rgba(0, 0, 0, 0.85);
-    transition: color 0.25s ease, text-shadow 0.25s ease;
-    pointer-events: none;
-  }
-  @media (min-width: 640px) {
-    .star-label {
-      font-size: 11px;
-    }
-  }
-  @media (min-width: 1024px) {
-    .star-label {
-      font-size: 12px;
-    }
-  }
-
-  .star-title {
-    display: block;
-  }
-
-  .star-level {
-    display: block;
-    margin-top: 3px;
-    font-size: 0.85em;
-    letter-spacing: 0.1em;
-    color: rgba(168, 190, 232, 0.6);
-  }
-
-  .star-label--top {
-    left: 50%;
-    bottom: calc(100% + 12px);
-    transform: translateX(-50%);
-    text-align: center;
-  }
-  .star-label--bottom {
-    left: 50%;
-    top: calc(100% + 12px);
-    transform: translateX(-50%);
-    text-align: center;
-  }
-  .star-label--left {
-    right: calc(100% + 14px);
-    top: 50%;
-    transform: translateY(-50%);
-    text-align: right;
-  }
-  .star-label--right {
-    left: calc(100% + 14px);
-    top: 50%;
-    transform: translateY(-50%);
-    text-align: left;
-  }
-
-  /* Narrow screens: stack the labels under every star so nothing is cut off. */
-  @media (max-width: 639px) {
-    .star-label,
-    .star-label--top,
-    .star-label--bottom,
-    .star-label--left,
-    .star-label--right {
-      left: 50%;
-      right: auto;
-      top: calc(100% + 8px);
-      bottom: auto;
-      transform: translateX(-50%);
-      text-align: center;
-      white-space: normal;
-      font-size: 8px;
-      line-height: 1.35;
-      letter-spacing: 0.06em;
-      max-width: 92px;
-    }
-
-    .star-level {
-      display: none;
-    }
-  }
-
-  .star:hover .star-label,
-  .star:focus-visible .star-label {
-    color: #f4e7c3;
-    text-shadow: 0 0 14px rgba(196, 170, 110, 0.65);
-  }
-
-  /* ---- readout card ---- */
-  .skill-readout {
-    position: relative;
-    margin-top: 1rem;
-    padding: 1.35rem 1.5rem 1.5rem;
-    border-radius: 1rem;
-    border: 1px solid rgba(216, 198, 144, 0.18);
-    background:
-      radial-gradient(ellipse 70% 120% at 0% 0%, rgba(86, 132, 214, 0.16), transparent 70%),
-      linear-gradient(180deg, #0a1122 0%, #060a15 100%);
-    box-shadow: 0 20px 40px -30px rgba(0, 0, 0, 0.8);
-    min-height: 188px;
-  }
-  @media (min-width: 640px) {
-    .skill-readout {
-      min-height: 172px;
-    }
-  }
-
-  .readout-top {
+  .skill {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.6rem;
+    flex-direction: column;
+    padding: 0.85rem 0.95rem;
+    transition: border-color 0.2s ease;
   }
 
-  .readout-title {
-    font-family: Georgia, "Times New Roman", serif;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-size: 13px;
-    color: #f2e6c4;
-  }
-  @media (min-width: 640px) {
-    .readout-title {
-      font-size: 15px;
-    }
+  .skill:hover {
+    border-color: var(--color-accent-border);
   }
 
-  .readout-percent {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    color: rgba(168, 190, 232, 0.75);
-    white-space: nowrap;
-  }
-
-  .readout-desc {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #c9d4e8;
-    margin-bottom: 0.9rem;
-    max-width: 62ch;
-  }
-  @media (min-width: 640px) {
-    .readout-desc {
-      font-size: 14px;
-    }
-  }
-
-  .readout-bar {
-    height: 2px;
-    width: 100%;
-    border-radius: 9999px;
-    background: rgba(168, 190, 232, 0.15);
-    overflow: hidden;
-    margin-bottom: 1.1rem;
-    max-width: 420px;
-  }
-
-  .readout-bar-fill {
-    display: block;
-    height: 100%;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, rgba(216, 198, 144, 0.55), #f0e0b4);
-    transition: width 0.5s ease;
-  }
-
-  .readout-ask {
-    display: inline-flex;
+  .skill-head {
+    display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.55rem 1.1rem;
-    border-radius: 9999px;
-    border: 1px solid rgba(216, 198, 144, 0.4);
-    background: rgba(216, 198, 144, 0.06);
-    color: #f2e6c4;
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    margin-bottom: 0.5rem;
   }
 
-  .readout-ask:hover,
-  .readout-ask:focus-visible {
-    background: rgba(216, 198, 144, 0.16);
-    border-color: rgba(216, 198, 144, 0.7);
-    outline: none;
+  .skill-icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--color-accent-dim);
+    color: var(--color-accent);
   }
 
-  @keyframes draw-line {
-    to {
-      stroke-dashoffset: 0;
-    }
+  .skill-title {
+    flex: 1 1 auto;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-text-primary);
   }
 
-  @keyframes star-twinkle {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.72;
-    }
+  .skill-percent {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-accent);
   }
 
-  @keyframes dust-twinkle {
-    0%,
-    100% {
-      opacity: 0.9;
-    }
-    50% {
-      opacity: 0.2;
-    }
+  .skill-desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .star-core,
-    .dust {
-      animation: none;
-    }
+  .skill-bar {
+    height: 3px;
+    margin-top: auto;
+    border-radius: 999px;
+    background: var(--color-border-light);
+    overflow: hidden;
+  }
+
+  .skill-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-accent);
   }
 </style>
-
-<script>
-  const sky = document.querySelector(".skills-sky") as HTMLElement | null;
-  const readout = document.querySelector(".skill-readout") as HTMLElement | null;
-
-  if (sky && readout) {
-    const titleEl = readout.querySelector("[data-readout-title]") as HTMLElement;
-    const descEl = readout.querySelector("[data-readout-desc]") as HTMLElement;
-    const percentEl = readout.querySelector("[data-readout-percent]") as HTMLElement;
-    const barEl = readout.querySelector("[data-readout-bar]") as HTMLElement;
-    const askEl = readout.querySelector("[data-readout-ask]") as HTMLElement;
-
-    const stars = Array.from(sky.querySelectorAll(".star")) as HTMLElement[];
-    // The star the readout shows now, and the star the visitor picked.
-    let current: HTMLElement | null = stars[0] ?? null;
-    let pinned: HTMLElement | null = stars[0] ?? null;
-
-    const show = (star: HTMLElement | null) => {
-      if (!star) return;
-      current = star;
-      titleEl.textContent = star.dataset.title ?? "";
-      descEl.textContent = star.dataset.desc ?? "";
-      const percent = star.dataset.percent ?? "";
-      percentEl.textContent = `${percent}%`;
-      barEl.style.width = `${percent}%`;
-      stars.forEach((s) => {
-        const on = s === star;
-        s.classList.toggle("is-active", on);
-        s.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-    };
-
-    // Reveal the stars when the section comes into view.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add("visible");
-        });
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(sky);
-
-    stars.forEach((star) => {
-      star.addEventListener("pointerenter", (event) => {
-        if (event.pointerType === "mouse") show(star);
-      });
-      star.addEventListener("focus", () => show(star));
-      // On a phone a tap only reads the star. The button asks the AI.
-      star.addEventListener("click", () => {
-        pinned = star;
-        show(star);
-      });
-    });
-
-    // Back to the picked star when the mouse leaves the sky.
-    sky.addEventListener("pointerleave", (event) => {
-      if (event.pointerType === "mouse") show(pinned);
-    });
-
-    askEl.addEventListener("click", () => {
-      const modal = document.getElementById("ai-chat-modal");
-      if (modal && current) {
-        modal.dispatchEvent(
-          new CustomEvent("skill-query", { detail: { skill: current.dataset.skill } })
-        );
-      }
-    });
-  }
-</script>
