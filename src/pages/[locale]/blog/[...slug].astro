@@ -45,25 +45,25 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
 >
   <Header locale={locale} />
 
-  <main class="min-h-screen pt-28 pb-24 bg-[var(--color-bg-main)]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-
-      <a href={`${base}/${locale}/blog/`} class="back-link mb-7">
-        <span aria-hidden="true">←</span> Blog
-      </a>
+  <main class="gf-page">
+    <div class="gf-wrap">
+      <div class="post-topline">
+        <a href={`${base}/${locale}/blog/`} class="gf-btn">
+          <span aria-hidden="true">←</span> Blog
+        </a>
+      </div>
 
       <!-- header -->
-      <header class="post-head">
-        <div class="post-kicker">
-          <span class="kicker-rule" aria-hidden="true"></span>
+      <header class="gf-pagehead post-head">
+        <p class="gf-path">
+          ~/blog
+          <span class="path-sep" aria-hidden="true">·</span>
           <time datetime={post.data.publishedDate.toISOString()}>{dateStr}</time>
-          <span class="kicker-rule kicker-rule--end" aria-hidden="true"></span>
-        </div>
-
-        <h1 class="post-title">{post.data.title}</h1>
+        </p>
+        <h1 class="gf-pagetitle post-title">{post.data.title}</h1>
 
         {showDesc && (
-          <p class="post-desc">{post.data.description}</p>
+          <p class="gf-pagesub post-desc">{post.data.description}</p>
         )}
 
         <div class="post-meta">
@@ -80,7 +80,7 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
 
       <div class="post-layout">
         <!-- article body -->
-        <article class="post-body" id="post-prose">
+        <article class="post-body post-prose" id="post-prose">
           <Content />
         </article>
 
@@ -88,26 +88,25 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
         <aside class="post-side" aria-label="Post sidebar">
 
           <!-- TOC -->
-          <div class="sheet" id="sb-toc-panel" style="display:none">
-            <span class="sheet-rune" aria-hidden="true">◆</span>
-            <p class="sheet-label">On this page</p>
+          <div class="side-card" id="sb-toc-panel" style="display:none">
+            <p class="side-title">On this page</p>
             <div class="toc" id="sb-toc-body"></div>
-            <span class="sheet-rune sheet-rune--foot" aria-hidden="true">◆</span>
           </div>
 
           <!-- reading progress -->
-          <div class="sheet">
-            <span class="sheet-rune" aria-hidden="true">◆</span>
-            <p class="sheet-label">Progress</p>
-            <div class="prog-track">
-              <div id="sb-prog-fill" class="prog-fill" style="width:0%"></div>
+          <div class="side-card">
+            <p class="side-title">Progress</p>
+            <div class="side-body">
+              <div class="prog-track">
+                <div id="sb-prog-fill" class="prog-fill" style="width:0%"></div>
+              </div>
+              <p class="prog-label"><span id="sb-prog-pct">0%</span> read</p>
             </div>
-            <p class="prog-label"><span id="sb-prog-pct">0%</span> read</p>
           </div>
 
           <!-- meta -->
-          <div class="sheet">
-            <span class="sheet-rune" aria-hidden="true">◆</span>
+          <div class="side-card">
+            <p class="side-title">post.md</p>
             <div class="fact">
               <span class="fact-label">Posted</span>
               <span class="fact-value">{dateStr}</span>
@@ -117,7 +116,7 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
               <span class="fact-value">{readingMinutes} min</span>
             </div>
             {post.data.tags.length > 0 && (
-              <div class="fact fact--last">
+              <div class="fact">
                 <span class="fact-label">Tags</span>
                 <span class="fact-tags">
                   {post.data.tags.map((tag: string) => (
@@ -126,7 +125,6 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
                 </span>
               </div>
             )}
-            <span class="sheet-rune sheet-rune--foot" aria-hidden="true">◆</span>
           </div>
 
         </aside>
@@ -134,10 +132,10 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
 
       <!-- end of post -->
       <div class="post-end">
-        <a href={`${base}/${locale}/blog/`} class="back-link">
+        <a href={`${base}/${locale}/blog/`} class="gf-btn">
           <span aria-hidden="true">←</span> Back to all posts
         </a>
-        <span class="post-end-note">◆ end of post</span>
+        <span class="post-end-note">// end of post</span>
       </div>
 
     </div>
@@ -147,83 +145,40 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
 </BaseLayout>
 
 <style>
-  /* ── back link ─────────────────────────────────────────── */
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #a9905f;
-    text-decoration: none;
-    transition: color 0.2s ease;
+  .post-topline {
+    margin-bottom: 1.25rem;
   }
 
-  .back-link:hover {
-    color: #d8c690;
+  .path-sep {
+    color: var(--color-text-tertiary);
   }
 
   /* ── header ────────────────────────────────────────────── */
   .post-head {
-    padding-bottom: 1.75rem;
-    margin-bottom: 2.25rem;
-    border-bottom: 1px dashed rgba(216, 198, 144, 0.28);
-  }
-
-  .post-kicker {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    max-width: 420px;
-    margin-bottom: 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #a9905f;
-    white-space: nowrap;
-  }
-
-  .kicker-rule {
-    flex: 1 1 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(216, 198, 144, 0.55));
-  }
-
-  .kicker-rule--end {
-    background: linear-gradient(90deg, rgba(216, 198, 144, 0.55), transparent);
+    margin-bottom: 1.75rem;
   }
 
   .post-title {
-    font-size: clamp(1.75rem, 4.4vw, 2.75rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    color: var(--color-text-primary);
-    margin-bottom: 0.85rem;
+    font-size: clamp(1.35rem, 3.6vw, 1.9rem);
+    line-height: 1.25;
   }
 
   .post-desc {
-    max-width: 68ch;
-    font-size: 0.98rem;
-    line-height: 1.7;
-    color: var(--color-text-secondary);
-    margin-bottom: 1.1rem;
+    margin-bottom: 0.85rem;
   }
 
   .post-meta {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    gap: 0.5rem 0.85rem;
+    margin-top: 0.85rem;
   }
 
   .meta-item {
     font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-text-tertiary);
   }
@@ -231,32 +186,32 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
   .post-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
-  :global(.post-tag) {
+  .post-tag {
+    display: inline-flex;
+    align-items: center;
     padding: 0.12rem 0.5rem;
-    border-radius: 9999px;
-    border: 1px solid rgba(216, 198, 144, 0.28);
+    border: 1px solid var(--color-border-light);
+    border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #a9905f;
+    font-size: 0.64rem;
+    color: var(--color-text-secondary);
   }
 
   /* ── layout ────────────────────────────────────────────── */
   .post-layout {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2.5rem;
+    gap: 1.75rem;
     align-items: start;
   }
 
   @media (min-width: 1024px) {
     .post-layout {
       grid-template-columns: minmax(0, 1fr) 240px;
-      gap: 3.5rem;
+      gap: 2rem;
     }
   }
 
@@ -268,64 +223,45 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
   .post-side {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   @media (min-width: 1024px) {
     .post-side {
       position: sticky;
-      top: 6rem;
+      top: 5.5rem;
     }
   }
 
-  /* ── side sheets ───────────────────────────────────────── */
-  .sheet {
-    position: relative;
-    padding: 1.35rem 1.2rem;
-    border-radius: 12px;
-    border: 1px solid rgba(216, 198, 144, 0.32);
-    background: var(--color-card-bg);
-    box-shadow: 0 22px 46px -38px rgba(0, 0, 0, 0.85);
-  }
-
-  .sheet::before {
-    content: "";
-    position: absolute;
-    inset: 6px;
-    border: 1px solid rgba(216, 198, 144, 0.14);
+  /* ── side cards ────────────────────────────────────────── */
+  .side-card {
+    border: 1px solid var(--color-border-light);
     border-radius: 8px;
-    pointer-events: none;
+    background: var(--color-card-bg);
+    overflow: hidden;
   }
 
-  .sheet-rune {
-    position: absolute;
-    top: 0.55rem;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.5rem;
-    color: rgba(216, 198, 144, 0.5);
-  }
-
-  .sheet-rune--foot {
-    top: auto;
-    bottom: 0.55rem;
-  }
-
-  .sheet-label {
+  .side-title {
+    margin: 0;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--color-border-light);
+    background: rgba(255, 255, 255, 0.02);
     font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #a9905f;
-    margin-bottom: 0.75rem;
+    font-size: 0.68rem;
+    color: var(--color-text-tertiary);
+  }
+
+  .side-body {
+    padding: 0.75rem 0.85rem;
   }
 
   /* toc */
   .toc {
     display: flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.05rem;
     max-height: 40vh;
+    padding: 0.6rem 0.85rem;
     overflow-y: auto;
   }
 
@@ -334,8 +270,8 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
     font-family: var(--font-mono);
     font-size: 0.7rem;
     line-height: 1.5;
-    padding: 0.2rem 0 0.2rem 0.6rem;
-    border-left: 1px solid var(--color-border-light);
+    padding: 0.15rem 0 0.15rem 0.55rem;
+    border-left: 2px solid var(--color-border-light);
     color: var(--color-text-secondary);
     text-decoration: none;
     white-space: nowrap;
@@ -346,49 +282,50 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
 
   :global(.sb-toc-link:hover) {
     color: var(--color-text-primary);
-    border-left-color: rgba(216, 198, 144, 0.6);
+    border-left-color: var(--color-accent-border);
   }
 
   :global(.sb-toc-link--active) {
-    color: #a9905f;
-    border-left-color: #d8c690;
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
     font-weight: 600;
   }
 
   :global(.sb-toc-h3) {
-    padding-left: 1.2rem;
+    padding-left: 1.1rem;
   }
 
   :global(.sb-toc-h4) {
-    padding-left: 1.8rem;
+    padding-left: 1.7rem;
   }
 
   /* progress */
   .prog-track {
     height: 4px;
-    border-radius: 9999px;
+    border-radius: 999px;
     background: var(--color-border-light);
     overflow: hidden;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
   }
 
   .prog-fill {
     height: 100%;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, #cfb478, #f0e0b4);
+    border-radius: 999px;
+    background: var(--color-accent);
     transition: width 0.1s linear;
   }
 
   .prog-label {
+    margin: 0;
     font-family: var(--font-mono);
     font-size: 0.66rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-text-tertiary);
   }
 
   #sb-prog-pct {
-    color: #a9905f;
+    color: var(--color-accent);
     font-weight: 700;
   }
 
@@ -396,27 +333,26 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
   .fact {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.7rem 0;
-    border-bottom: 1px dashed rgba(216, 198, 144, 0.22);
+    gap: 0.1rem;
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--color-border-light);
   }
 
-  .fact--last,
-  .fact:last-of-type {
+  .fact:last-child {
     border-bottom: 0;
-    padding-bottom: 1.1rem;
   }
 
   .fact-label {
     font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #a9905f;
+    color: var(--color-text-tertiary);
   }
 
   .fact-value {
-    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--color-text-primary);
   }
@@ -424,8 +360,8 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
   .fact-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-top: 0.15rem;
+    gap: 0.3rem;
+    margin-top: 0.2rem;
   }
 
   /* ── end of post ───────────────────────────────────────── */
@@ -435,15 +371,14 @@ const showDesc = !!post.data.description && normalize(post.data.description) !==
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 3rem;
+    margin-top: 2.25rem;
     padding-top: 1.25rem;
-    border-top: 1px dashed rgba(216, 198, 144, 0.28);
+    border-top: 1px solid var(--color-border-light);
   }
 
   .post-end-note {
     font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.12em;
+    font-size: 0.68rem;
     color: var(--color-text-tertiary);
   }
 </style>

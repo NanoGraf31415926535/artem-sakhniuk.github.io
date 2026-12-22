@@ -168,6 +168,89 @@ body {
   transform: none;
 }
 
+/* ---- Inner pages: repos, blog, games ---- */
+
+.gf-page {
+  min-height: 100vh;
+  padding-top: 6.25rem;
+  padding-bottom: 3.5rem;
+}
+
+.gf-pagehead {
+  margin-bottom: 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.gf-path {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-accent);
+}
+
+.gf-path::before {
+  content: "$";
+  color: var(--color-text-tertiary);
+}
+
+.gf-pagetitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+.gf-pagetitle::before {
+  content: "#";
+  color: var(--color-accent);
+}
+
+.gf-pagesub {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.gf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: 6px;
+  background: var(--color-card-bg);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.gf-btn:hover,
+.gf-btn:focus-visible {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-dim);
+  color: var(--color-text-primary);
+  outline: none;
+}
+
 @keyframes fade-in-up {
   from {
     opacity: 0;
