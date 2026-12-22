@@ -55,7 +55,7 @@ const siteUrl = `${Astro.site?.origin}${basePath}`;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -74,16 +74,6 @@ const siteUrl = `${Astro.site?.origin}${basePath}`;
       url: `${siteUrl}/en/`,
       sameAs: [profile.linkedin, profile.github],
     })}>
-    </script>
-
-    <!-- Theme Initialization -->
-    <script is:inline>
-      (function () {
-        const stored = localStorage.getItem("theme");
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const theme = stored || (prefersDark ? "dark" : "light");
-        document.documentElement.classList.toggle("dark", theme === "dark");
-      })();
     </script>
 
     <script>
