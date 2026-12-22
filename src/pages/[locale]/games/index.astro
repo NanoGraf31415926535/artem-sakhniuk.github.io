@@ -25,17 +25,17 @@ const text = gamesTextFor(locale);
 <BaseLayout locale={locale} title={`${text.title} - ${profile.name}`} description={text.subtitle}>
   <Header locale={locale} />
 
-  <main class="min-h-screen pt-28 pb-20 bg-[var(--color-bg-main)]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="font-mono text-xs tracking-[0.18em] text-[var(--color-text-tertiary)] mb-3">
-        {text.era}
-      </p>
-      <h1 class="text-[var(--color-text-primary)] text-4xl sm:text-5xl font-bold mb-4">
-        {text.title}
-      </h1>
-      <p class="text-[var(--color-text-secondary)] leading-relaxed max-w-2xl mb-12">
-        {text.subtitle}
-      </p>
+  <main class="gf-page">
+    <div class="gf-wrap">
+      <header class="gf-pagehead">
+        <p class="gf-path">
+          ~/games
+          <span class="path-sep" aria-hidden="true">·</span>
+          {text.era}
+        </p>
+        <h1 class="gf-pagetitle">{text.title}</h1>
+        <p class="gf-pagesub">{text.subtitle}</p>
+      </header>
 
       <div class="games-grid">
         <Snake text={text} />
@@ -49,3 +49,9 @@ const text = gamesTextFor(locale);
 
   <Footer locale={locale} />
 </BaseLayout>
+
+<style>
+  .path-sep {
+    color: var(--color-text-tertiary);
+  }
+</style>

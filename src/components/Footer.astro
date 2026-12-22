@@ -15,6 +15,7 @@ const { locale } = Astro.props;
   <div class="gf-wrap footer-inner">
     <p class="footer-text">
       {t("footer.builtWith", locale)
+        .replace("\\u00a9", "©")
         .replace("{year}", String(new Date().getFullYear()))
         .replace("{name}", locale === "uk" ? profile.nameUk : profile.name)}
     </p>
