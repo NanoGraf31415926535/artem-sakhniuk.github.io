@@ -5,10 +5,19 @@ export const skillsEn: Skill[] = [
     id: "core-languages",
     icon: "lucide:terminal",
     title: "Core Languages",
-    description: "Python (90%), JavaScript/ES6+ (88%), C/C++ (85%), C# (82%), Java (80%), PHP (75%)",
+    description: "Python (90%), JavaScript/ES6+ (88%), Rust (85%), C/C++ (85%), C# (82%), Java (80%), PHP (75%)",
     percentage: 88,
     details:
-      "Artem is proficient in a wide range of programming languages. Python is his strongest language, which he uses for backend development, data analysis, and AI integration. He is also highly skilled in JavaScript and TypeScript for full-stack development, with additional experience in C, C++, C#, Java, and PHP.",
+      "Artem is proficient in a wide range of programming languages. Python is his strongest language, which he uses for backend development, data analysis, and AI integration. He is also highly skilled in JavaScript and TypeScript for full-stack development, with additional experience in C, C++, C#, Java, and PHP. He also builds desktop and web apps in Rust, including his own Lumcroft reader.",
+  },
+  {
+    id: "rust",
+    icon: "lucide:boxes",
+    title: "Rust Libraries & Tools",
+    description: "Tauri, serde, tokio, reqwest, sqlx, clap, wasm-bindgen, Cargo",
+    percentage: 85,
+    details:
+      "Artem uses Rust for the Lumcroft desktop and web reader. The app is built with Tauri and Cargo, with serde for data, tokio and reqwest for async work and HTTP, sqlx for Postgres, clap for the command line, and wasm-bindgen for the WebAssembly build.",
   },
   {
     id: "frontend",

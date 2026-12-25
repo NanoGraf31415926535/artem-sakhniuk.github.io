@@ -5,10 +5,19 @@ export const skillsUk: Skill[] = [
     id: "core-languages",
     icon: "lucide:terminal",
     title: "Основні мови програмування",
-    description: "Python (90%), JavaScript/ES6+ (88%), C/C++ (85%), C# (82%), Java (80%), PHP (75%)",
+    description: "Python (90%), JavaScript/ES6+ (88%), Rust (85%), C/C++ (85%), C# (82%), Java (80%), PHP (75%)",
     percentage: 88,
     details:
-      "Артем володіє широким спектром мов програмування. Python — його найсильніша мова, яку він використовує для бекенд-розробки, аналізу даних та інтеграції ШІ. Він також має високий рівень навичок у JavaScript та TypeScript для full-stack розробки, а також додатковий досвід роботи з C, C++, C#, Java та PHP.",
+      "Артем володіє широким спектром мов програмування. Python — його найсильніша мова, яку він використовує для бекенд-розробки, аналізу даних та інтеграції ШІ. Він також має високий рівень навичок у JavaScript та TypeScript для full-stack розробки, а також додатковий досвід роботи з C, C++, C#, Java та PHP. Він також створює десктопні та веб-застосунки на Rust, зокрема власну читалку Lumcroft.",
+  },
+  {
+    id: "rust",
+    icon: "lucide:boxes",
+    title: "Rust і бібліотеки",
+    description: "Tauri, serde, tokio, reqwest, sqlx, clap, wasm-bindgen, Cargo",
+    percentage: 85,
+    details:
+      "Артем використовує Rust для десктопного та веб-читача Lumcroft. Застосунок побудований на Tauri і Cargo, з serde для даних, tokio та reqwest для асинхронної роботи й HTTP, sqlx для Postgres, clap для командного рядка та wasm-bindgen для збірки WebAssembly.",
   },
   {
     id: "frontend",
