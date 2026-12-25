@@ -16,7 +16,7 @@ export const projectsEn: Project[] = [
       "It has a shelf for your books and a store with free and paid books.",
     ],
     links: [
-      { label: "Source code", url: "https://github.com/NanoGraf31415926535/pagefold" },
+      { label: "Source code", url: "https://github.com/NanoGraf31415926535/lumcroft" },
       { label: "Live site", url: "https://lumcroft.pages.dev/" },
     ],
     tags: ["Rust", "Tauri", "TypeScript", "Open Source", "Desktop App", "Web Reader"],

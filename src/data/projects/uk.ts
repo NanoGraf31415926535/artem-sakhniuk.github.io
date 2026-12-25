@@ -16,7 +16,7 @@ export const projectsUk: Project[] = [
       "У ньому є полиця для ваших книжок і магазин із безкоштовними та платними книжками.",
     ],
     links: [
-      { label: "Вихідний код", url: "https://github.com/NanoGraf31415926535/pagefold" },
+      { label: "Вихідний код", url: "https://github.com/NanoGraf31415926535/lumcroft" },
       { label: "Сайт", url: "https://lumcroft.pages.dev/" },
     ],
     tags: ["Rust", "Tauri", "TypeScript", "Відкритий код", "Десктопний застосунок", "Веб-читалка"],
