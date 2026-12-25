@@ -2,6 +2,26 @@ import type { Project } from "./types";
 
 export const projectsEn: Project[] = [
   {
+    id: "lumcroft",
+    logo: "assets/logos/lumcroft.png",
+    role: "Creator and Maker",
+    company: "Lumcroft",
+    companyUrl: "https://lumcroft.pages.dev/",
+    period: "2026 — Present",
+    summary:
+      "My own open-source reading app. It runs as a desktop app on macOS, Windows and Linux, and as a web reader in the browser.",
+    highlights: [
+      "I am the creator and maker of Lumcroft. It is my own project, and the code is open source.",
+      "The desktop app has a leather desk look, two-page spreads and many fonts. It can read aloud.",
+      "It has a shelf for your books and a store with free and paid books.",
+    ],
+    links: [
+      { label: "Source code", url: "https://github.com/NanoGraf31415926535/pagefold" },
+      { label: "Live site", url: "https://lumcroft.pages.dev/" },
+    ],
+    tags: ["Rust", "Tauri", "TypeScript", "Open Source", "Desktop App", "Web Reader"],
+  },
+  {
     id: "code-registry",
     logo: "assets/logos/the-code-registry.svg",
     role: "Full-Stack Web Developer",

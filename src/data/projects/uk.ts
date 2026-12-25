@@ -2,6 +2,26 @@ import type { Project } from "./types";
 
 export const projectsUk: Project[] = [
   {
+    id: "lumcroft",
+    logo: "assets/logos/lumcroft.png",
+    role: "Творець і розробник",
+    company: "Lumcroft",
+    companyUrl: "https://lumcroft.pages.dev/",
+    period: "2026 — досі",
+    summary:
+      "Мій власний застосунок для читання з відкритим кодом. Він працює як десктопний застосунок на macOS, Windows і Linux, а також як веб-читалка в браузері.",
+    highlights: [
+      "Я творець і розробник Lumcroft. Це мій власний проєкт, і його код відкритий.",
+      "Десктопний застосунок має вигляд шкіряного столу, розвороти на дві сторінки та багато шрифтів. Він уміє читати вголос.",
+      "У ньому є полиця для ваших книжок і магазин із безкоштовними та платними книжками.",
+    ],
+    links: [
+      { label: "Вихідний код", url: "https://github.com/NanoGraf31415926535/pagefold" },
+      { label: "Сайт", url: "https://lumcroft.pages.dev/" },
+    ],
+    tags: ["Rust", "Tauri", "TypeScript", "Відкритий код", "Десктопний застосунок", "Веб-читалка"],
+  },
+  {
     id: "code-registry",
     logo: "assets/logos/the-code-registry.svg",
     role: "Full-Stack веб-розробник",

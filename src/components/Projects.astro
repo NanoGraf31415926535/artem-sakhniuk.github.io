@@ -65,6 +65,22 @@ const ledByLabel: Record<Locale, string> = {
             ))}
           </ul>
 
+          {project.links && (
+            <div class="project-links">
+              {project.links.map((link: { label: string; url: string }) => (
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-link"
+                >
+                  <Icon name="lucide:external-link" class="w-3.5 h-3.5" />
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          )}
+
           <div class="project-foot">
             {project.tags.map((tag: string) => (
               <span class="gf-badge">{tag}</span>
@@ -194,6 +210,44 @@ const ledByLabel: Record<Locale, string> = {
     left: 0;
     color: var(--color-accent);
     font-family: var(--font-mono);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 30px;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: 6px;
+    background: var(--color-bg-main);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .project-link:hover,
+  .project-link:focus-visible {
+    border-color: var(--color-accent-border);
+    background: var(--color-accent-dim);
+    color: var(--color-text-primary);
+    outline: none;
+  }
+
+  .project-link :global(svg) {
+    color: var(--color-accent);
+    flex: 0 0 auto;
   }
 
   .project-foot {

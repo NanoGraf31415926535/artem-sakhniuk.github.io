@@ -2,6 +2,26 @@ import type { Project } from "./types";
 
 export const projectsDe: Project[] = [
   {
+    id: "lumcroft",
+    logo: "assets/logos/lumcroft.png",
+    role: "Gründer und Entwickler",
+    company: "Lumcroft",
+    companyUrl: "https://lumcroft.pages.dev/",
+    period: "2026 — heute",
+    summary:
+      "Meine eigene Open-Source-Leseapp. Sie läuft als Desktop-App auf macOS, Windows und Linux und auch als Web-Reader im Browser.",
+    highlights: [
+      "Ich bin der Gründer und Entwickler von Lumcroft. Es ist mein eigenes Projekt, und der Code ist Open Source.",
+      "Die Desktop-App sieht aus wie ein Lederschreibtisch, hat zweiseitige Aufschläge und viele Schriftarten. Sie kann auch vorlesen.",
+      "Sie hat ein Bücherregal für deine Bücher und einen Store mit kostenlosen und kostenpflichtigen Büchern.",
+    ],
+    links: [
+      { label: "Quellcode", url: "https://github.com/NanoGraf31415926535/pagefold" },
+      { label: "Live-Website", url: "https://lumcroft.pages.dev/" },
+    ],
+    tags: ["Rust", "Tauri", "TypeScript", "Open Source", "Desktop-App", "Web-Reader"],
+  },
+  {
     id: "code-registry",
     logo: "assets/logos/the-code-registry.svg",
     role: "Full-Stack-Webentwickler",

@@ -7,6 +7,7 @@ export interface Project {
   period: string;
   summary: string;
   highlights: string[];
+  links?: { label: string; url: string }[];
   tags: string[];
   ceo?: {
     name: string;
